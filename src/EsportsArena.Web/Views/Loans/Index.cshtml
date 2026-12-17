@@ -45,12 +45,16 @@
                             </span>
                         </td>
                         <td class="text-end text-nowrap">
-                            @if (l.Status != LoanStatus.Returned)
+                            @if (isOrganizer && l.Status != LoanStatus.Returned)
                             {
                                 <form asp-action="ReturnGear" asp-route-id="@l.Id" method="post" class="d-inline">
                                     @Html.AntiForgeryToken()
                                     <button type="submit" class="btn btn-sm btn-outline-success">Mark Returned</button>
                                 </form>
+                            }
+                            else if (!isOrganizer && l.Status != LoanStatus.Returned)
+                            {
+                                <span class="small text-secondary me-2">Return at Arena Desk</span>
                             }
                             @if (isOrganizer)
                             {

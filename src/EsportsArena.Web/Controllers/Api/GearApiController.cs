@@ -126,9 +126,24 @@ public class GearApiController : ControllerBase
         return Ok(dto);
     }
 
+    private async Task<bool> IsCallerOrganizerAsync()
+    {
+        if (!Request.Headers.TryGetValue("X-Arena-PlayerId", out var pidStr) ||
+            !int.TryParse(pidStr, out var playerId))
+        {
+            return true;
+        }
+
+        var player = await _db.Players.AsNoTracking().FirstOrDefaultAsync(p => p.Id == playerId);
+        return player?.Role == UserRole.Organizer;
+    }
+
     [HttpPost("/api/loans/{id:int}/return")]
     public async Task<IActionResult> ReturnLoan(int id)
     {
+        if (!await IsCallerOrganizerAsync())
+            return StatusCode(403, "Only Organizers can mark borrowed gear as returned.");
+
         var loan = await _db.GearLoans.Include(l => l.GearItem).FirstOrDefaultAsync(l => l.Id == id);
         if (loan == null) return NotFound();
         if (loan.Status != LoanStatus.Returned)

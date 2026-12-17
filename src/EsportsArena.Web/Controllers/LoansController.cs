@@ -91,12 +91,11 @@ public class LoansController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Organizer")]
     public async Task<IActionResult> ReturnGear(int id)
     {
         var loan = await _db.GearLoans.Include(l => l.GearItem).FirstOrDefaultAsync(l => l.Id == id);
         if (loan == null) return NotFound();
-
-        if (!User.IsOrganizer() && loan.PlayerId != User.GetPlayerId()) return Forbid();
 
         if (loan.Status != LoanStatus.Returned)
         {

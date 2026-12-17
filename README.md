@@ -29,8 +29,8 @@ Supports Email or In-Game Name (IGN) authentication, new player/captain registra
 | Role | Demo Account | Permissions |
 |---|---|---|
 | **Organizer** | `Admin_Lynx` (`meiling@uthm.edu.my`) | Full CRUD on Players, Teams, Tournaments, Matches/Scores, Gaming Stations, Bookings (incl. Check-In), Gear & Loans + Analytics Dashboard |
-| **Team Captain** | `VGD_Kuro` (`aiman@uthm.edu.my`) | Captain Portal, manage **own team** info & roster (recruit Free Agents, edit member roles, remove members), book & manage own scrim slots + QR Pass, borrow/return own gear |
-| **Player** | `VGD_ShroudMY` (`hafiz@uthm.edu.my`) | Player Portal, edit own profile, book & manage own gaming station slots + QR Pass, view tournament standings, borrow/return own gear |
+| **Team Captain** | `VGD_Kuro` (`aiman@uthm.edu.my`) | Captain Portal, manage **own team** info & roster (recruit Free Agents, edit member roles, remove members), book & manage own scrim slots + QR Pass, borrow gear |
+| **Player** | `VGD_ShroudMY` (`hafiz@uthm.edu.my`) | Player Portal, edit own profile, book & manage own gaming station slots + QR Pass, view tournament standings, borrow gear (Organizer marks returned) |
 
 ![Login and Quick Role Demo](docs/screenshots/01-web-login-roles.png)
 

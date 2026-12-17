@@ -29,7 +29,14 @@
         </div>
         <div class="mb-3">
             <label asp-for="Purpose" class="form-label"></label>
-            <input asp-for="Purpose" class="form-control" placeholder="e.g. Team Scrim, VOD Review, Ranked Practice" />
+            <input asp-for="Purpose" class="form-control" list="purposeOptions" placeholder="e.g. Training / Team Scrim / Tournament Match" />
+            <datalist id="purposeOptions">
+                <option value="Team Scrim / Training" />
+                <option value="Solo Ranked Training" />
+                <option value="VOD Review & Coaching" />
+                <option value="Tournament Match" />
+                <option value="Tournament Warmup" />
+            </datalist>
         </div>
         <div class="row g-3 mb-3">
             <div class="col-md-6">
