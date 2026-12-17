@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EsportsArena.Mobile.Pages.BookingsPage"
+             BackgroundColor="#0b1020"
+             Title="Bookings &amp; QR Pass">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="14" RowSpacing="10">
+        <Grid ColumnDefinitions="*,Auto">
+            <Label Text="Scrim &amp; Station Bookings" FontSize="18" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
+            <Button Grid.Column="1" Text="+ Book Slot" Clicked="OnNewClicked" BackgroundColor="#00d4ff" TextColor="#0b1020" FontAttributes="Bold" />
+        </Grid>
+
+        <Border x:Name="EditorCard" Grid.Row="1" IsVisible="False" BackgroundColor="#131a2f" Stroke="#10b981" StrokeShape="RoundRectangle 12" Padding="12">
+            <VerticalStackLayout Spacing="8">
+                <Label x:Name="EditorTitle" Text="New Station Booking" FontAttributes="Bold" TextColor="#10b981" />
+                <Picker x:Name="StationPicker" Title="Select Gaming Station" TextColor="White" BackgroundColor="#19223c" />
+                <Picker x:Name="PlayerPicker" Title="Select Player" TextColor="White" BackgroundColor="#19223c" />
+                <Label x:Name="LockedPlayerLabel" IsVisible="False" TextColor="#00d4ff" FontSize="13" FontAttributes="Bold" />
+                <Entry x:Name="PurposeEntry" Placeholder="Purpose (e.g. Valorant Scrim)" TextColor="White" BackgroundColor="#19223c" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <DatePicker x:Name="BookingDatePicker" TextColor="White" BackgroundColor="#19223c" />
+                    <TimePicker x:Name="StartTimePicker" Grid.Column="1" TextColor="White" BackgroundColor="#19223c" />
+                </Grid>
+                <Entry x:Name="DurationHoursEntry" Placeholder="Duration (hours, e.g. 2)" Keyboard="Numeric" Text="2" TextColor="White" BackgroundColor="#19223c" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Button Text="Confirm" Clicked="OnSaveClicked" BackgroundColor="#10b981" TextColor="White" FontAttributes="Bold" />
+                    <Button Grid.Column="1" Text="Cancel" Clicked="OnCancelClicked" BackgroundColor="#334155" TextColor="White" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <CollectionView x:Name="BookingsList" Grid.Row="2">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border BackgroundColor="#131a2f" Stroke="#1e293b" StrokeShape="RoundRectangle 10" Padding="12" Margin="0,0,0,8">
+                        <VerticalStackLayout Spacing="4">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="{Binding BookingCode}" FontSize="15" FontAttributes="Bold" TextColor="#00d4ff" />
+                                <Label Grid.Column="1" Text="{Binding Status}" FontSize="12" TextColor="#10b981" FontAttributes="Bold" />
+                            </Grid>
+                            <Label FontSize="13" TextColor="White">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="{Binding StationCode}" FontAttributes="Bold" />
+                                        <Span Text=" • " />
+                                        <Span Text="{Binding PlayerIgn}" TextColor="#f59e0b" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                            <Label Text="{Binding Purpose}" FontSize="12" TextColor="#94a3b8" />
+                            <Label FontSize="12" TextColor="#94a3b8">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="{Binding StartTime, StringFormat='{0:dd MMM HH:mm}'}" />
+                                        <Span Text=" - " />
+                                        <Span Text="{Binding EndTime, StringFormat='{0:HH:mm}'}" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                            <HorizontalStackLayout Spacing="8" Margin="0,4,0,0">
+                                <Button Text="Arena Pass" Clicked="OnPassClicked" CommandParameter="{Binding .}" BackgroundColor="#1e293b" TextColor="#10b981" Padding="10,6" />
+                                <Button Text="Edit" Clicked="OnEditItemClicked" CommandParameter="{Binding .}" BackgroundColor="#1e293b" TextColor="#00d4ff" Padding="10,6" />
+                                <Button Text="Delete" Clicked="OnDeleteItemClicked" CommandParameter="{Binding .}" BackgroundColor="#3f1d2b" TextColor="#fb7185" Padding="10,6" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

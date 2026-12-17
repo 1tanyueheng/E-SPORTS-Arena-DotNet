@@ -1,0 +1,100 @@
+@using EsportsArena.Web.Services
+@model IEnumerable<Player>
+@{
+    ViewData["Title"] = "Players";
+    var games = ViewBag.Games as List<string> ?? new List<string>();
+    var selectedGame = ViewBag.SelectedGame as string;
+    var search = ViewBag.Search as string;
+    var isOrganizer = User.IsOrganizer();
+    var myId = User.GetPlayerId();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-0">Player &amp; Gamer Profiles</h1>
+        <small class="text-secondary">Module 1 — Manage athlete accounts, ranks, roles, and team assignments.</small>
+    </div>
+    @if (isOrganizer)
+    {
+        <a asp-action="Create" class="btn btn-info text-dark fw-semibold"><i class="bi bi-person-plus-fill me-1"></i>Register Player</a>
+    }
+</div>
+
+<div class="arena-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label small text-secondary">Search IGN / Name / Email</label>
+            <input type="text" name="search" value="@search" class="form-control" placeholder="e.g. Kuro, aiman@uthm.edu.my" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small text-secondary">Filter by Primary Game</label>
+            <select name="game" class="form-select">
+                <option value="">All Games</option>
+                @foreach (var g in games)
+                {
+                    <option value="@g" selected="@(selectedGame == g)">@g</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-info w-100">Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="arena-card p-3">
+    <div class="table-responsive">
+        <table class="table table-arena table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>IGN</th>
+                    <th>Full Name</th>
+                    <th>Game &amp; Rank</th>
+                    <th>Role</th>
+                    <th>Team</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-info">@item.InGameName</td>
+                        <td>
+                            <div>@item.FullName</div>
+                            <div class="small text-secondary">@item.Email</div>
+                        </td>
+                        <td>
+                            <div>@item.PrimaryGame</div>
+                            <div class="small text-warning">@item.RankTier</div>
+                        </td>
+                        <td><span class="badge text-bg-secondary">@item.InGameRole</span> <small class="text-secondary">(@item.Role)</small></td>
+                        <td>@(item.Team != null ? $"[{item.Team.Tag}] {item.Team.Name}" : "Free Agent")</td>
+                        <td>
+                            <span class="badge @(item.IsActive ? "text-bg-success" : "text-bg-danger")">
+                                @(item.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-light">Details</a>
+                            @if (isOrganizer || item.Id == myId)
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info">Edit</a>
+                            }
+                            @if (isOrganizer)
+                            {
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-secondary py-4">No players found.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,85 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EsportsArena.Mobile.MainPage"
+             BackgroundColor="#0b1020"
+             Title="E-S.P.O.R.T.S Arena">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="18" Spacing="16">
+
+            <Border BackgroundColor="#131a2f" Stroke="#00d4ff" StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="16">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <VerticalStackLayout Spacing="4">
+                        <Label x:Name="PortalTitleLabel" Text="E-S.P.O.R.T.S ARENA PORTAL" FontSize="19" FontAttributes="Bold" TextColor="#00d4ff" />
+                        <Label x:Name="UserRoleLabel" Text="Signed in as Guest" FontSize="13" FontAttributes="Bold" TextColor="White" />
+                        <Label x:Name="StatusLabel" Text="Syncing with SQL Server API..." FontSize="12" TextColor="#10b981" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="Switch Role" Clicked="OnLogoutClicked" BackgroundColor="#1e293b" TextColor="#fbbf24" VerticalOptions="Center" Padding="12,8" />
+                </Grid>
+            </Border>
+
+            <Border BackgroundColor="#131a2f" Stroke="#334155" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="12">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Backend API Server URL (Web App)" FontSize="12" TextColor="#cbd5e1" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Entry x:Name="ApiUrlEntry" Text="http://localhost:5021" TextColor="White" BackgroundColor="#19223c" />
+                        <Button Grid.Column="1" Text="Sync" Clicked="OnSyncClicked" BackgroundColor="#00d4ff" TextColor="#0b1020" FontAttributes="Bold" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="LIVE ARENA METRICS" FontSize="13" FontAttributes="Bold" TextColor="#94a3b8" />
+
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                <Border BackgroundColor="#131a2f" Stroke="#1e293b" StrokeShape="RoundRectangle 12" Padding="14">
+                    <VerticalStackLayout>
+                        <Label Text="Players" FontSize="12" TextColor="#94a3b8" />
+                        <Label x:Name="PlayersCountLabel" Text="--" FontSize="26" FontAttributes="Bold" TextColor="#00d4ff" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" BackgroundColor="#131a2f" Stroke="#1e293b" StrokeShape="RoundRectangle 12" Padding="14">
+                    <VerticalStackLayout>
+                        <Label Text="Teams" FontSize="12" TextColor="#94a3b8" />
+                        <Label x:Name="TeamsCountLabel" Text="--" FontSize="26" FontAttributes="Bold" TextColor="White" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Row="1" BackgroundColor="#131a2f" Stroke="#1e293b" StrokeShape="RoundRectangle 12" Padding="14">
+                    <VerticalStackLayout>
+                        <Label Text="Tournaments" FontSize="12" TextColor="#94a3b8" />
+                        <Label x:Name="TournamentsCountLabel" Text="--" FontSize="26" FontAttributes="Bold" TextColor="#f59e0b" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Row="1" Grid.Column="1" BackgroundColor="#131a2f" Stroke="#1e293b" StrokeShape="RoundRectangle 12" Padding="14">
+                    <VerticalStackLayout>
+                        <Label Text="Available PCs" FontSize="12" TextColor="#94a3b8" />
+                        <Label x:Name="StationsCountLabel" Text="--" FontSize="26" FontAttributes="Bold" TextColor="#10b981" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Row="2" BackgroundColor="#131a2f" Stroke="#1e293b" StrokeShape="RoundRectangle 12" Padding="14">
+                    <VerticalStackLayout>
+                        <Label Text="Active Bookings" FontSize="12" TextColor="#94a3b8" />
+                        <Label x:Name="BookingsCountLabel" Text="--" FontSize="26" FontAttributes="Bold" TextColor="#38bdf8" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Row="2" Grid.Column="1" BackgroundColor="#131a2f" Stroke="#1e293b" StrokeShape="RoundRectangle 12" Padding="14">
+                    <VerticalStackLayout>
+                        <Label Text="Gear Loans" FontSize="12" TextColor="#94a3b8" />
+                        <Label x:Name="LoansCountLabel" Text="--" FontSize="26" FontAttributes="Bold" TextColor="#f43f5e" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <Label x:Name="MenuHeaderLabel" Text="MODULES MENU" FontSize="13" FontAttributes="Bold" TextColor="#94a3b8" />
+
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                <Button x:Name="PlayersBtn" Text="Players" Clicked="GoToPlayers" BackgroundColor="#19223c" BorderColor="#00d4ff" BorderWidth="1" TextColor="White" HeightRequest="54" />
+                <Button x:Name="TeamsBtn" Grid.Column="1" Text="Teams" Clicked="GoToTeams" BackgroundColor="#19223c" BorderColor="#7c3aed" BorderWidth="1" TextColor="White" HeightRequest="54" />
+                <Button x:Name="TournamentsBtn" Grid.Row="1" Text="Tournaments" Clicked="GoToTournaments" BackgroundColor="#19223c" BorderColor="#f59e0b" BorderWidth="1" TextColor="White" HeightRequest="54" />
+                <Button x:Name="BookingsBtn" Grid.Row="1" Grid.Column="1" Text="Station Bookings" Clicked="GoToBookings" BackgroundColor="#19223c" BorderColor="#10b981" BorderWidth="1" TextColor="White" HeightRequest="54" />
+                <Button x:Name="GearBtn" Grid.Row="2" Grid.ColumnSpan="2" Text="Esports Gear Inventory" Clicked="GoToGear" BackgroundColor="#19223c" BorderColor="#ec4899" BorderWidth="1" TextColor="White" HeightRequest="54" />
+            </Grid>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

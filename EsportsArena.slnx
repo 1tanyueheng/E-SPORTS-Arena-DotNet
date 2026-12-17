@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EsportsArena.Mobile/EsportsArena.Mobile.csproj" />
+    <Project Path="src/EsportsArena.Shared/EsportsArena.Shared.csproj" />
+    <Project Path="src/EsportsArena.Web/EsportsArena.Web.csproj" />
+  </Folder>
+</Solution>

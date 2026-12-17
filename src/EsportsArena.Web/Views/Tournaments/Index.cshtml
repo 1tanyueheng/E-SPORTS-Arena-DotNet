@@ -1,0 +1,52 @@
+@using EsportsArena.Web.Services
+@model IEnumerable<Tournament>
+@{
+    ViewData["Title"] = "Tournaments";
+    var isOrganizer = User.IsOrganizer();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-0">Esports Tournaments &amp; Standings</h1>
+        <small class="text-secondary">Module 3 — Manage brackets, prize pools, live standings, and CSV schedule exports.</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Matches" asp-action="Index" class="btn btn-outline-light">Match Fixtures</a>
+        @if (isOrganizer)
+        {
+            <a asp-action="Create" class="btn btn-info text-dark fw-semibold"><i class="bi bi-trophy-fill me-1"></i>New Tournament</a>
+        }
+    </div>
+</div>
+
+<div class="row g-3">
+    @foreach (var t in Model)
+    {
+        <div class="col-md-6">
+            <div class="arena-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge @(t.Status == TournamentStatus.Ongoing ? "text-bg-success" : t.Status == TournamentStatus.Upcoming ? "text-bg-warning" : "text-bg-secondary")">
+                            @t.Status
+                        </span>
+                        <span class="text-info fw-semibold">RM @t.PrizePool.ToString("N0") Prize Pool</span>
+                    </div>
+                    <h2 class="h5 fw-bold mb-1">@t.Name</h2>
+                    <div class="small text-secondary mb-3">
+                        Game: <strong class="text-light">@t.GameTitle</strong> &bull; Format: @t.Format &bull; Max @t.MaxTeams Teams<br />
+                        Dates: @t.StartDate.ToString("dd MMM yyyy") &ndash; @t.EndDate.ToString("dd MMM yyyy") &bull; @t.Matches.Count Match(es)
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-action="Details" asp-route-id="@t.Id" class="btn btn-sm btn-outline-light flex-grow-1">Standings &amp; Matches</a>
+                    <a asp-action="ExportScheduleCsv" asp-route-id="@t.Id" class="btn btn-sm btn-outline-success">CSV</a>
+                    @if (isOrganizer)
+                    {
+                        <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-sm btn-outline-info">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@t.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

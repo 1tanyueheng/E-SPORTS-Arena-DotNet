@@ -1,0 +1,77 @@
+@using EsportsArena.Web.Services
+@model Player
+@{
+    ViewData["Title"] = "Edit Player";
+    var isOrganizer = User.IsOrganizer();
+}
+
+<div class="arena-card p-4 mx-auto" style="max-width: 720px;">
+    <h1 class="h4 fw-bold mb-3">Edit Player — @Model.InGameName</h1>
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="InGameName" class="form-label"></label>
+                <input asp-for="InGameName" class="form-control" />
+                <span asp-validation-for="InGameName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="PrimaryGame" class="form-label"></label>
+                <input asp-for="PrimaryGame" class="form-control" />
+                <span asp-validation-for="PrimaryGame" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="RankTier" class="form-label"></label>
+                <input asp-for="RankTier" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="InGameRole" class="form-label"></label>
+                <input asp-for="InGameRole" class="form-control" />
+            </div>
+            @if (isOrganizer)
+            {
+                <div class="col-md-4">
+                    <label asp-for="Role" class="form-label"></label>
+                    <select asp-for="Role" asp-items="Html.GetEnumSelectList<UserRole>()" class="form-select"></select>
+                </div>
+                <div class="col-md-8">
+                    <label asp-for="TeamId" class="form-label"></label>
+                    <select asp-for="TeamId" asp-items="ViewBag.TeamId" class="form-select">
+                        <option value="">-- Free Agent (No Team) --</option>
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label"></label>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <input type="hidden" asp-for="Role" />
+                <input type="hidden" asp-for="TeamId" />
+                <input type="hidden" asp-for="IsActive" />
+            }
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-info text-dark fw-semibold">Update Player</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

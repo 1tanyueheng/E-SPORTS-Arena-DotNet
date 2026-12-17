@@ -1,0 +1,75 @@
+@model LoginRequestDto
+@{
+    ViewData["Title"] = "Sign In";
+}
+
+<div class="row g-4 justify-content-center align-items-stretch mt-2">
+    <div class="col-lg-5">
+        <div class="arena-card p-4 h-100">
+            <h1 class="h3 fw-bold mb-1">Sign In to E-S.P.O.R.T.S Arena</h1>
+            <p class="text-secondary small mb-4">Use your Player Email or In-Game Name (IGN) to access your role portal.</p>
+
+            <form asp-action="Login" method="post">
+                <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Identifier" class="form-label">Email or In-Game Name (IGN)</label>
+                    <input asp-for="Identifier" class="form-control" placeholder="e.g. meiling@uthm.edu.my or VGD_Kuro" />
+                    <span asp-validation-for="Identifier" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Password" class="form-label">Password</label>
+                    <input asp-for="Password" type="password" class="form-control" placeholder="Default seeded password: 123456" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-info text-dark fw-bold w-100 mb-3">
+                    <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
+                </button>
+            </form>
+
+            <div class="text-center small text-secondary">
+                New player? <a asp-action="Register" class="text-info fw-semibold">Create an Account</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="arena-card p-4 h-100">
+            <h2 class="h5 fw-bold text-info mb-2"><i class="bi bi-lightning-charge-fill me-1"></i>Quick Role Demo Login</h2>
+            <p class="text-secondary small mb-3">Switch between the 3 system roles instantly during presentation &amp; testing (Password for all seeded accounts: <code>123456</code>):</p>
+
+            <div class="d-grid gap-3">
+                <form asp-action="QuickDemoLogin" method="post">
+                    <input type="hidden" name="role" value="@UserRole.Organizer" />
+                    <button type="submit" class="btn btn-outline-info w-100 text-start p-3">
+                        <div class="fw-bold"><i class="bi bi-shield-lock-fill me-2"></i>Organizer (Admin_Lynx)</div>
+                        <div class="small text-secondary">Full CRUD on Players, Teams, Tournaments, Matches, Stations &amp; Gear.</div>
+                    </button>
+                </form>
+
+                <form asp-action="QuickDemoLogin" method="post">
+                    <input type="hidden" name="role" value="@UserRole.Captain" />
+                    <button type="submit" class="btn btn-outline-warning w-100 text-start p-3">
+                        <div class="fw-bold"><i class="bi bi-star-fill me-2"></i>Team Captain (VGD_Kuro)</div>
+                        <div class="small text-secondary">Manage Team Roster, Book Scrim Stations &amp; QR Pass, View Standings, Loan Gear.</div>
+                    </button>
+                </form>
+
+                <form asp-action="QuickDemoLogin" method="post">
+                    <input type="hidden" name="role" value="@UserRole.Player" />
+                    <button type="submit" class="btn btn-outline-success w-100 text-start p-3">
+                        <div class="fw-bold"><i class="bi bi-controller me-2"></i>Player (VGD_ShroudMY)</div>
+                        <div class="small text-secondary">Player Portal, Book Stations &amp; QR Pass, Borrow Gear, View Standings.</div>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,27 @@
+@model StationBooking
+@{
+    ViewData["Title"] = "Arena QR Check-In Pass";
+}
+
+<div class="arena-card p-4 mx-auto text-center" style="max-width: 480px;">
+    <span class="badge text-bg-info text-dark fw-bold mb-2">E-S.P.O.R.T.S ARENA CHECK-IN PASS</span>
+    <h1 class="h4 fw-bold mb-1">@Model.BookingCode</h1>
+    <p class="text-secondary small mb-3">Scan at the Gaming Arena desk upon arrival</p>
+
+    <div class="qr-pass-box d-flex justify-content-center my-3">
+        @Html.Raw(ViewBag.QrSvg)
+    </div>
+
+    <div class="text-start border border-secondary-subtle rounded-3 p-3 small mb-4">
+        <div><strong>Player:</strong> @Model.Player?.InGameName (@Model.Player?.FullName)</div>
+        <div><strong>Station:</strong> @Model.GamingStation?.StationCode (@Model.GamingStation?.Zone)</div>
+        <div><strong>Purpose:</strong> @Model.Purpose</div>
+        <div><strong>Window:</strong> @Model.StartTime.ToString("dd MMM yyyy, HH:mm") &ndash; @Model.EndTime.ToString("HH:mm")</div>
+        <div><strong>Status:</strong> @Model.Status</div>
+    </div>
+
+    <div class="d-flex justify-content-center gap-2">
+        <button onclick="window.print()" class="btn btn-info text-dark fw-semibold"><i class="bi bi-printer me-1"></i>Print Pass</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Back to Bookings</a>
+    </div>
+</div>

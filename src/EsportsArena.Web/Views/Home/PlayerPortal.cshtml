@@ -1,0 +1,114 @@
+@model Player?
+@{
+    ViewData["Title"] = "Player Portal";
+    var summary = ViewBag.Summary as DashboardSummaryDto ?? new DashboardSummaryDto();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <span class="badge text-bg-success mb-2">PLAYER PORTAL</span>
+        <h1 class="h3 fw-bold mb-1">Welcome, @(Model?.InGameName ?? User.Identity?.Name)</h1>
+        <p class="text-secondary mb-0">
+            @(Model?.PrimaryGame ?? "Valorant") &bull; Rank: <strong class="text-warning">@(Model?.RankTier ?? "Unranked")</strong>
+            &bull; Team: @(Model?.Team?.Name ?? "Free Agent")
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        @if (Model != null)
+        {
+            <a asp-controller="Players" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-info">Edit My Profile</a>
+        }
+        <a asp-controller="Bookings" asp-action="Create" class="btn btn-info text-dark fw-semibold"><i class="bi bi-pc-display me-1"></i>Book PC / Console</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="arena-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-qr-code-scan text-info me-2"></i>My Station Bookings</h2>
+                <a asp-controller="Bookings" asp-action="Create" class="btn btn-sm btn-outline-info">+ New Booking</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-arena table-hover mb-0">
+                    <thead><tr><th>Code</th><th>Station</th><th>Time</th><th class="text-end">Pass</th></tr></thead>
+                    <tbody>
+                        @if (Model != null && Model.Bookings.Any())
+                        {
+                            @foreach (var b in Model.Bookings)
+                            {
+                                <tr>
+                                    <td class="fw-bold text-info">@b.BookingCode</td>
+                                    <td>@b.GamingStation?.StationCode</td>
+                                    <td class="small">@b.StartTime.ToString("dd MMM HH:mm")</td>
+                                    <td class="text-end"><a asp-controller="Bookings" asp-action="Pass" asp-route-id="@b.Id" class="btn btn-sm btn-outline-light">QR Pass</a></td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="4" class="text-center text-secondary py-3">No station bookings yet. Book a rig above!</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="arena-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-headset text-warning me-2"></i>My Borrowed Gear</h2>
+                <a asp-controller="Loans" asp-action="Create" class="btn btn-sm btn-outline-warning">Borrow Gear</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-arena table-hover mb-0">
+                    <thead><tr><th>Item</th><th>Qty</th><th>Due</th><th>Status</th></tr></thead>
+                    <tbody>
+                        @if (Model != null && Model.GearLoans.Any())
+                        {
+                            @foreach (var l in Model.GearLoans)
+                            {
+                                <tr>
+                                    <td>@l.GearItem?.Name</td>
+                                    <td>@l.Quantity</td>
+                                    <td class="small">@l.DueAt.ToString("dd MMM")</td>
+                                    <td><span class="badge @(l.Status == LoanStatus.Returned ? "text-bg-success" : "text-bg-warning")">@l.Status</span></td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="4" class="text-center text-secondary py-3">No active gear loans.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="arena-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-lightning-fill text-info me-2"></i>Upcoming &amp; Recent Matches</h2>
+                <a asp-controller="Tournaments" asp-action="Index" class="btn btn-sm btn-outline-light">Standings</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-arena table-hover mb-0">
+                    <thead><tr><th>Matchup</th><th class="text-center">Score</th><th>Status</th><th>Time</th></tr></thead>
+                    <tbody>
+                        @foreach (var m in summary.RecentMatches)
+                        {
+                            <tr>
+                                <td><strong>@m.TeamAName</strong> vs <strong>@m.TeamBName</strong> <small class="text-secondary">(@m.TournamentName)</small></td>
+                                <td class="text-center fw-bold">@m.ScoreA - @m.ScoreB</td>
+                                <td><span class="badge @(m.Status == MatchStatus.Completed ? "text-bg-success" : "text-bg-warning")">@m.Status</span></td>
+                                <td class="small text-secondary">@m.ScheduledAt.ToString("dd MMM HH:mm")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

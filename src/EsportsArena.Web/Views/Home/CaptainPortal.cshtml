@@ -1,0 +1,122 @@
+@model Player?
+@{
+    ViewData["Title"] = "Team Captain Portal";
+    var summary = ViewBag.Summary as DashboardSummaryDto ?? new DashboardSummaryDto();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <span class="badge text-bg-warning mb-2">TEAM CAPTAIN PORTAL</span>
+        <h1 class="h3 fw-bold mb-1">Welcome, @(Model?.InGameName ?? User.Identity?.Name)</h1>
+        <p class="text-secondary mb-0">
+            Team: <strong class="text-info">@(Model?.Team != null ? $"[{Model.Team.Tag}] {Model.Team.Name}" : "Unassigned")</strong>
+            &bull; Game: @(Model?.PrimaryGame ?? "Valorant")
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Bookings" asp-action="Create" class="btn btn-info text-dark fw-semibold"><i class="bi bi-calendar-plus me-1"></i>Book Scrim Slot</a>
+        <a asp-controller="Loans" asp-action="Create" class="btn btn-outline-light"><i class="bi bi-headset me-1"></i>Borrow Team Gear</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="arena-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-people-fill text-warning me-2"></i>My Team Roster</h2>
+                @if (Model?.Team != null)
+                {
+                    <a asp-controller="Teams" asp-action="Edit" asp-route-id="@Model.Team.Id" class="btn btn-sm btn-outline-warning">Edit Team</a>
+                }
+            </div>
+            @if (Model?.Team != null)
+            {
+                <div class="table-responsive">
+                    <table class="table table-arena table-hover mb-0">
+                        <thead>
+                            <tr><th>IGN</th><th>Name</th><th>Role</th><th>Rank</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var member in Model.Team.Players)
+                            {
+                                <tr>
+                                    <td class="fw-bold text-info">@member.InGameName</td>
+                                    <td>@member.FullName</td>
+                                    <td>@member.InGameRole</td>
+                                    <td class="text-warning">@member.RankTier</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-secondary mb-0">You are not assigned to a team yet. <a asp-controller="Teams" asp-action="Create" class="text-info">Create a Team</a>.</p>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="arena-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-qr-code text-info me-2"></i>My Scrim Bookings &amp; QR Passes</h2>
+                <a asp-controller="Bookings" asp-action="Index" class="btn btn-sm btn-outline-info">All Bookings</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-arena table-hover mb-0">
+                    <thead>
+                        <tr><th>Pass</th><th>Station</th><th>Purpose</th><th class="text-end">QR</th></tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Bookings.Any())
+                        {
+                            @foreach (var b in Model.Bookings)
+                            {
+                                <tr>
+                                    <td class="fw-bold text-info">@b.BookingCode</td>
+                                    <td>@b.GamingStation?.StationCode</td>
+                                    <td class="small">@b.Purpose</td>
+                                    <td class="text-end"><a asp-controller="Bookings" asp-action="Pass" asp-route-id="@b.Id" class="btn btn-sm btn-outline-light">View Pass</a></td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="4" class="text-center text-secondary py-3">No scrim bookings yet.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="arena-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-trophy-fill text-warning me-2"></i>Tournament Leaderboard</h2>
+                <a asp-controller="Tournaments" asp-action="Index" class="btn btn-sm btn-outline-light">View All Tournaments</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-arena table-hover mb-0">
+                    <thead>
+                        <tr><th>#</th><th>Team</th><th class="text-center">P</th><th class="text-center">W</th><th class="text-center">L</th><th class="text-end">Pts</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in summary.TopStandings)
+                        {
+                            <tr>
+                                <td class="fw-bold text-info">@row.Rank</td>
+                                <td><span class="badge text-bg-secondary me-1">@row.TeamTag</span>@row.TeamName</td>
+                                <td class="text-center">@row.Played</td>
+                                <td class="text-center text-success">@row.Wins</td>
+                                <td class="text-center text-danger">@row.Losses</td>
+                                <td class="text-end fw-bold">@row.Points</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

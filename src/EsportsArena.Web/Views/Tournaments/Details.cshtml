@@ -1,0 +1,103 @@
+@using EsportsArena.Web.Services
+@model Tournament
+@{
+    ViewData["Title"] = "Tournament Standings & Fixtures";
+    var standings = ViewBag.Standings as List<StandingRowDto> ?? new List<StandingRowDto>();
+    var isOrganizer = User.IsOrganizer();
+}
+
+<div class="arena-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+            <span class="badge text-bg-info text-dark mb-2">@Model.GameTitle &bull; @Model.Format</span>
+            <h1 class="h3 fw-bold mb-1">@Model.Name</h1>
+            <div class="text-secondary">
+                @Model.StartDate.ToString("dd MMM yyyy") &ndash; @Model.EndDate.ToString("dd MMM yyyy") &bull; Prize Pool: RM @Model.PrizePool.ToString("N2")
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            @if (isOrganizer)
+            {
+                <a asp-controller="Matches" asp-action="Create" asp-route-tournamentId="@Model.Id" class="btn btn-info text-dark fw-semibold">+ Add Match</a>
+            }
+            <a asp-action="ExportScheduleCsv" asp-route-id="@Model.Id" class="btn btn-outline-success">Export CSV</a>
+            <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+        </div>
+    </div>
+
+    <h2 class="h5 fw-bold mt-4 mb-3">Auto-Calculated Standings</h2>
+    <div class="table-responsive mb-4">
+        <table class="table table-arena table-hover">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Team</th>
+                    <th class="text-center">Played</th>
+                    <th class="text-center">W</th>
+                    <th class="text-center">D</th>
+                    <th class="text-center">L</th>
+                    <th class="text-center">Diff</th>
+                    <th class="text-end">Points</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in standings)
+                {
+                    <tr>
+                        <td class="fw-bold text-info">#@s.Rank</td>
+                        <td><span class="badge text-bg-secondary me-1">@s.TeamTag</span>@s.TeamName</td>
+                        <td class="text-center">@s.Played</td>
+                        <td class="text-center text-success">@s.Wins</td>
+                        <td class="text-center">@s.Draws</td>
+                        <td class="text-center text-danger">@s.Losses</td>
+                        <td class="text-center">@s.ScoreDiff</td>
+                        <td class="text-end fw-bold">@s.Points</td>
+                    </tr>
+                }
+                @if (!standings.Any())
+                {
+                    <tr><td colspan="8" class="text-center text-secondary py-3">Complete at least one match to compute standings.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="h5 fw-bold mb-3">Match Fixtures (@Model.Matches.Count)</h2>
+    <div class="table-responsive">
+        <table class="table table-arena table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Scheduled</th>
+                    <th>Team A</th>
+                    <th class="text-center">Score</th>
+                    <th>Team B</th>
+                    <th>Status</th>
+                    <th>Winner</th>
+                    @if (isOrganizer)
+                    {
+                        <th class="text-end">Action</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.Matches.OrderBy(x => x.ScheduledAt))
+                {
+                    <tr>
+                        <td class="small text-secondary">@m.ScheduledAt.ToString("dd MMM HH:mm")</td>
+                        <td class="fw-semibold">@m.TeamA?.Name</td>
+                        <td class="text-center fw-bold text-info">@m.ScoreA - @m.ScoreB</td>
+                        <td class="fw-semibold">@m.TeamB?.Name</td>
+                        <td><span class="badge @(m.Status == MatchStatus.Completed ? "text-bg-success" : "text-bg-warning")">@m.Status</span></td>
+                        <td>@m.WinnerTeamName</td>
+                        @if (isOrganizer)
+                        {
+                            <td class="text-end">
+                                <a asp-controller="Matches" asp-action="Edit" asp-route-id="@m.Id" class="btn btn-sm btn-outline-info">Update Score</a>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

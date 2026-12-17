@@ -1,0 +1,133 @@
+﻿@using System.Security.Claims
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - E-S.P.O.R.T.S Arena (Group 7)</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="arena-body">
+    @{
+        var isAuth = User.Identity?.IsAuthenticated ?? false;
+        var userRole = User.FindFirstValue(ClaimTypes.Role) ?? "Guest";
+        var isOrganizer = User.IsInRole("Organizer");
+        var isCaptain = User.IsInRole("Captain");
+    }
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark arena-navbar border-bottom border-secondary-subtle sticky-top">
+            <div class="container-fluid px-4">
+                <a class="navbar-brand fw-bold d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+                    <span class="arena-badge-icon"><i class="bi bi-controller"></i></span>
+                    <span>E-S.P.O.R.T.S <span class="text-info">Arena</span></span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    @if (isAuth)
+                    {
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Index">
+                                    <i class="bi bi-speedometer2 me-1"></i>@(isOrganizer ? "Dashboard" : isCaptain ? "Captain Portal" : "Player Portal")
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Players" asp-action="Index"><i class="bi bi-person-badge me-1"></i>Players</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Teams" asp-action="Index"><i class="bi bi-people-fill me-1"></i>Teams</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                    <i class="bi bi-trophy-fill me-1"></i>Competitions
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-dark">
+                                    <li><a class="dropdown-item" asp-controller="Tournaments" asp-action="Index">Tournaments &amp; Standings</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Matches" asp-action="Index">Match Fixtures &amp; Scores</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                    <i class="bi bi-pc-display me-1"></i>Gaming Arena
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-dark">
+                                    <li><a class="dropdown-item" asp-controller="Stations" asp-action="Index">Gaming Stations</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Bookings" asp-action="Index">Scrim Bookings &amp; QR Pass</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                    <i class="bi bi-headset me-1"></i>Esports Gear
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-dark">
+                                    <li><a class="dropdown-item" asp-controller="Gear" asp-action="Index">Gear Inventory</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Loans" asp-action="Index">Gear Loans &amp; Returns</a></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    }
+                    else
+                    {
+                        <ul class="navbar-nav me-auto"></ul>
+                    }
+                    <div class="d-flex align-items-center gap-2">
+                        @if (isAuth)
+                        {
+                            <span class="badge rounded-pill @(isOrganizer ? "text-bg-info text-dark" : isCaptain ? "text-bg-warning" : "text-bg-success")">
+                                @User.Identity?.Name • @userRole
+                            </span>
+                            <a class="btn btn-sm btn-outline-info" asp-controller="Account" asp-action="Login">Switch Role</a>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Logout</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="badge rounded-pill text-bg-info">Group 7 • BIE33103</span>
+                            <a class="btn btn-sm btn-outline-info" asp-controller="Account" asp-action="Login">Sign In</a>
+                        }
+                        <a class="btn btn-sm btn-outline-light" asp-controller="Home" asp-action="Privacy">About</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container-fluid px-4 py-4">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top border-secondary-subtle text-secondary py-3 mt-5">
+        <div class="container-fluid px-4 d-flex flex-wrap justify-content-between small">
+            <span>&copy; 2026 E-S.P.O.R.T.S Arena — UTHM FSKTM Group 7 (BIE33103 .NET Programming)</span>
+            <span>ASP.NET Core MVC (.NET 10) • SQL Server Express • SDG 9 Digital Infrastructure</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

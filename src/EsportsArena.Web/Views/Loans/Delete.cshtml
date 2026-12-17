@@ -1,0 +1,14 @@
+@model GearLoan
+@{
+    ViewData["Title"] = "Delete Loan";
+}
+
+<div class="arena-card p-4 mx-auto" style="max-width: 560px;">
+    <h1 class="h4 fw-bold text-danger mb-3">Delete Loan Record</h1>
+    <p>Delete loan of <strong>@Model.GearItem?.Name</strong> (x@Model.Quantity) by <strong>@Model.Player?.InGameName</strong>?</p>
+    <form asp-action="Delete" method="post" class="d-flex gap-2">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>

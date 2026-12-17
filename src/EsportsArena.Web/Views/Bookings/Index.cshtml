@@ -1,0 +1,55 @@
+@model IEnumerable<StationBooking>
+@{
+    ViewData["Title"] = "Scrim & Station Bookings";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-0">Scrim &amp; Gaming Station Bookings</h1>
+        <small class="text-secondary">Module 4 — Automatic double-booking prevention, QR check-in passes, and CSV export.</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="ExportCsv" class="btn btn-outline-success">Export CSV</a>
+        <a asp-action="Create" class="btn btn-info text-dark fw-semibold">+ New Booking</a>
+    </div>
+</div>
+
+<div class="arena-card p-3">
+    <div class="table-responsive">
+        <table class="table table-arena table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Pass Code</th>
+                    <th>Station</th>
+                    <th>Player</th>
+                    <th>Purpose</th>
+                    <th>Time Window</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-info">@b.BookingCode</td>
+                        <td>@b.GamingStation?.StationCode <small class="text-secondary">(@b.GamingStation?.Zone)</small></td>
+                        <td>@b.Player?.InGameName</td>
+                        <td>@b.Purpose</td>
+                        <td class="small">@b.StartTime.ToString("dd MMM HH:mm") &ndash; @b.EndTime.ToString("HH:mm")</td>
+                        <td>
+                            <span class="badge @(b.Status == BookingStatus.CheckedIn ? "text-bg-success" : b.Status == BookingStatus.Confirmed ? "text-bg-info" : b.Status == BookingStatus.Cancelled ? "text-bg-danger" : "text-bg-warning")">
+                                @b.Status
+                            </span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Pass" asp-route-id="@b.Id" class="btn btn-sm btn-outline-light"><i class="bi bi-qr-code me-1"></i>QR Pass</a>
+                            <a asp-action="Edit" asp-route-id="@b.Id" class="btn btn-sm btn-outline-info">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@b.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

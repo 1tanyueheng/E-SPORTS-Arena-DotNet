@@ -1,0 +1,46 @@
+@model Team
+@{
+    ViewData["Title"] = "Create Team";
+}
+
+<div class="arena-card p-4 mx-auto" style="max-width: 640px;">
+    <h1 class="h4 fw-bold mb-3">Create Esports Team</h1>
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label asp-for="Tag" class="form-label"></label>
+                <input asp-for="Tag" class="form-control text-uppercase" placeholder="e.g. VGD" />
+                <span asp-validation-for="Tag" class="text-danger small"></span>
+            </div>
+            <div class="col-md-8">
+                <label asp-for="GameTitle" class="form-label"></label>
+                <input asp-for="GameTitle" class="form-control" />
+                <span asp-validation-for="GameTitle" class="text-danger small"></span>
+            </div>
+        </div>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label asp-for="CaptainName" class="form-label"></label>
+                <input asp-for="CaptainName" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="CoachName" class="form-label"></label>
+                <input asp-for="CoachName" class="form-control" />
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-info text-dark fw-semibold">Save Team</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

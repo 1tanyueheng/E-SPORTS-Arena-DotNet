@@ -1,0 +1,113 @@
+@using EsportsArena.Web.Services
+@model Team
+@{
+    ViewData["Title"] = "Team Roster";
+    var canManage = ViewBag.CanManage is bool b && b;
+    var freeAgents = ViewBag.FreeAgents as SelectList;
+    var myId = User.GetPlayerId();
+    var isOrganizer = User.IsOrganizer();
+}
+
+<div class="arena-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+        <div>
+            <span class="badge text-bg-info text-dark fw-bold mb-2">@Model.Tag</span>
+            <h1 class="h3 fw-bold mb-1">@Model.Name</h1>
+            <div class="text-secondary">@Model.GameTitle &bull; Captain: @Model.CaptainName &bull; Coach: @(Model.CoachName ?? "N/A")</div>
+        </div>
+        <div class="d-flex gap-2">
+            @if (canManage)
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-info">Edit Team Info</a>
+            }
+            <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+        </div>
+    </div>
+
+    @if (canManage && freeAgents != null && freeAgents.Any())
+    {
+        <div class="p-3 border border-info-subtle rounded-3 mb-4 bg-dark bg-opacity-25">
+            <h2 class="h6 fw-bold text-info mb-2"><i class="bi bi-person-plus-fill me-1"></i>Recruit Free Agent to Roster</h2>
+            <form asp-action="AddMember" method="post" class="row g-2 align-items-end">
+                <input type="hidden" name="teamId" value="@Model.Id" />
+                <div class="col-md-5">
+                    <label class="form-label small text-secondary">Available Free Agent</label>
+                    <select name="playerId" asp-items="freeAgents" class="form-select"></select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small text-secondary">Assign In-Game Role</label>
+                    <input type="text" name="inGameRole" class="form-control" value="Flex" placeholder="IGL / Duelist / Jungler / Support" />
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-info text-dark fw-semibold w-100">Add to Roster</button>
+                </div>
+            </form>
+        </div>
+    }
+
+    <h2 class="h5 fw-semibold mb-3">Active Roster (@Model.Players.Count)</h2>
+    <div class="table-responsive">
+        <table class="table table-arena table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>IGN</th>
+                    <th>Name</th>
+                    <th>In-Game Role</th>
+                    <th>Rank</th>
+                    <th>Status</th>
+                    @if (canManage)
+                    {
+                        <th class="text-end">Roster Actions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Players)
+                {
+                    <tr>
+                        <td class="fw-bold text-info">@p.InGameName</td>
+                        <td>@p.FullName <small class="text-secondary">(@p.Role)</small></td>
+                        <td>
+                            @if (canManage)
+                            {
+                                <form asp-action="UpdateMemberRole" method="post" class="d-flex gap-1 align-items-center">
+                                    <input type="hidden" name="teamId" value="@Model.Id" />
+                                    <input type="hidden" name="playerId" value="@p.Id" />
+                                    <input type="text" name="inGameRole" value="@p.InGameRole" class="form-control form-control-sm" style="max-width: 140px;" />
+                                    <button type="submit" class="btn btn-sm btn-outline-info">Save</button>
+                                </form>
+                            }
+                            else
+                            {
+                                @p.InGameRole
+                            }
+                        </td>
+                        <td class="text-warning">@p.RankTier</td>
+                        <td><span class="badge @(p.IsActive ? "text-bg-success" : "text-bg-danger")">@(p.IsActive ? "Active" : "Inactive")</span></td>
+                        @if (canManage)
+                        {
+                            <td class="text-end text-nowrap">
+                                @if (isOrganizer || p.Id != myId)
+                                {
+                                    <form asp-action="RemoveMember" method="post" class="d-inline">
+                                        <input type="hidden" name="teamId" value="@Model.Id" />
+                                        <input type="hidden" name="playerId" value="@p.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-secondary">Team Captain</span>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+                @if (!Model.Players.Any())
+                {
+                    <tr><td colspan="@(canManage ? 6 : 5)" class="text-center text-secondary py-3">No players assigned yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

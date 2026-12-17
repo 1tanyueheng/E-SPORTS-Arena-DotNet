@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EsportsArena.Mobile.Pages.LoginPage"
+             Shell.FlyoutBehavior="Disabled"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#0b1020"
+             Title="Sign In">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="22" Spacing="16" VerticalOptions="Center">
+
+            <Border BackgroundColor="#131a2f" Stroke="#00d4ff" StrokeThickness="1" StrokeShape="RoundRectangle 16" Padding="18">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="E-S.P.O.R.T.S ARENA" FontSize="24" FontAttributes="Bold" TextColor="#00d4ff" HorizontalOptions="Center" />
+                    <Label Text="Group 7 • UTHM BIE33103 Mobile Portal" FontSize="12" TextColor="#94a3b8" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border BackgroundColor="#131a2f" Stroke="#334155" StrokeShape="RoundRectangle 12" Padding="12">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Web API URL (use http://localhost:50210 for IIS Express)" FontSize="11" TextColor="#94a3b8" />
+                    <Entry x:Name="ApiUrlEntry" Text="http://localhost:5021" TextColor="White" BackgroundColor="#19223c" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border BackgroundColor="#131a2f" Stroke="#1e293b" StrokeShape="RoundRectangle 14" Padding="16">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="SIGN IN WITH EMAIL OR IGN" FontSize="12" FontAttributes="Bold" TextColor="#cbd5e1" />
+                    <Entry x:Name="IdentifierEntry" Placeholder="Email or IGN (e.g. VGD_Kuro)" TextColor="White" BackgroundColor="#19223c" />
+                    <Entry x:Name="PasswordEntry" Placeholder="Password (default: 123456)" IsPassword="True" Text="123456" TextColor="White" BackgroundColor="#19223c" />
+                    <Button Text="Sign In" Clicked="OnLoginClicked" BackgroundColor="#00d4ff" TextColor="#0b1020" FontAttributes="Bold" HeightRequest="46" />
+                    <Label x:Name="ErrorLabel" IsVisible="False" TextColor="#fb7185" FontSize="12" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="QUICK DEMO ROLE LOGIN" FontSize="12" FontAttributes="Bold" TextColor="#94a3b8" Margin="0,4,0,0" />
+
+            <VerticalStackLayout Spacing="8">
+                <Button Text="Demo: Organizer (Admin_Lynx) — Full CRUD" Clicked="OnDemoOrganizerClicked" BackgroundColor="#19223c" BorderColor="#00d4ff" BorderWidth="1" TextColor="#00d4ff" HeightRequest="48" />
+                <Button Text="Demo: Team Captain (VGD_Kuro) — Team &amp; Scrims" Clicked="OnDemoCaptainClicked" BackgroundColor="#19223c" BorderColor="#f59e0b" BorderWidth="1" TextColor="#fbbf24" HeightRequest="48" />
+                <Button Text="Demo: Player (VGD_ShroudMY) — Bookings &amp; Pass" Clicked="OnDemoPlayerClicked" BackgroundColor="#19223c" BorderColor="#10b981" BorderWidth="1" TextColor="#34d399" HeightRequest="48" />
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

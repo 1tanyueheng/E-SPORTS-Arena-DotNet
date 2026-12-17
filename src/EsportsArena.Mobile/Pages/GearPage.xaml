@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EsportsArena.Mobile.Pages.GearPage"
+             BackgroundColor="#0b1020"
+             Title="Esports Gear (CRUD)">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="14" RowSpacing="10">
+        <Grid ColumnDefinitions="*,Auto">
+            <Label Text="Esports Gear Inventory" FontSize="18" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
+            <Button x:Name="AddBtn" Grid.Column="1" Text="+ Add Gear" Clicked="OnNewClicked" BackgroundColor="#00d4ff" TextColor="#0b1020" FontAttributes="Bold" />
+        </Grid>
+
+        <Border x:Name="EditorCard" Grid.Row="1" IsVisible="False" BackgroundColor="#131a2f" Stroke="#ec4899" StrokeShape="RoundRectangle 12" Padding="12">
+            <VerticalStackLayout Spacing="8">
+                <Label x:Name="EditorTitle" Text="Add Gear Item" FontAttributes="Bold" TextColor="#f472b6" />
+                <Entry x:Name="NameEntry" Placeholder="Gear Name (e.g. Logitech G Pro)" TextColor="White" BackgroundColor="#19223c" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Entry x:Name="CategoryEntry" Placeholder="Category (Mouse/Headset)" TextColor="White" BackgroundColor="#19223c" />
+                    <Entry x:Name="SerialEntry" Grid.Column="1" Placeholder="Asset Code" TextColor="White" BackgroundColor="#19223c" />
+                </Grid>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Entry x:Name="TotalQtyEntry" Placeholder="Total Qty" Keyboard="Numeric" TextColor="White" BackgroundColor="#19223c" />
+                    <Entry x:Name="AvailQtyEntry" Grid.Column="1" Placeholder="Available Qty" Keyboard="Numeric" TextColor="White" BackgroundColor="#19223c" />
+                </Grid>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Button Text="Save" Clicked="OnSaveClicked" BackgroundColor="#10b981" TextColor="White" FontAttributes="Bold" />
+                    <Button Grid.Column="1" Text="Cancel" Clicked="OnCancelClicked" BackgroundColor="#334155" TextColor="White" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <CollectionView x:Name="GearList" Grid.Row="2">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border BackgroundColor="#131a2f" Stroke="#1e293b" StrokeShape="RoundRectangle 10" Padding="12" Margin="0,0,0,8">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding Name}" FontSize="15" FontAttributes="Bold" TextColor="White" />
+                                <Label FontSize="12" TextColor="#94a3b8">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding SerialCode}" TextColor="#00d4ff" />
+                                            <Span Text=" • " />
+                                            <Span Text="{Binding Category}" />
+                                            <Span Text=" • " />
+                                            <Span Text="{Binding AvailableQuantity}" TextColor="#10b981" FontAttributes="Bold" />
+                                            <Span Text="/" />
+                                            <Span Text="{Binding TotalQuantity}" />
+                                            <Span Text=" avail" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </VerticalStackLayout>
+                            <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                <Button Text="Edit" Clicked="OnEditItemClicked" CommandParameter="{Binding .}" BackgroundColor="#1e293b" TextColor="#00d4ff" Padding="10,6" />
+                                <Button Text="Del" Clicked="OnDeleteItemClicked" CommandParameter="{Binding .}" BackgroundColor="#3f1d2b" TextColor="#fb7185" Padding="10,6" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,14 @@
+# .NET / Visual Studio / MAUI
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+publish/
+TestResults/
+*.db
+*.log
+.DS_Store
+Thumbs.db

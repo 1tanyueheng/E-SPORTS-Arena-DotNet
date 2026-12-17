@@ -1,0 +1,65 @@
+@using EsportsArena.Web.Services
+@model IEnumerable<GearLoan>
+@{
+    ViewData["Title"] = "Gear Loans";
+    var isOrganizer = User.IsOrganizer();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-0">Esports Gear Loans &amp; Returns</h1>
+        <small class="text-secondary">Borrowing auto-updates inventory stock; returning restores available units.</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Gear" asp-action="Index" class="btn btn-outline-light">Gear Inventory</a>
+        <a asp-action="Create" class="btn btn-info text-dark fw-semibold">+ Borrow Gear</a>
+    </div>
+</div>
+
+<div class="arena-card p-3">
+    <div class="table-responsive">
+        <table class="table table-arena table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Gear</th>
+                    <th>Player</th>
+                    <th class="text-center">Qty</th>
+                    <th>Borrowed</th>
+                    <th>Due</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var l in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@l.GearItem?.Name</td>
+                        <td class="text-info">@l.Player?.InGameName</td>
+                        <td class="text-center">@l.Quantity</td>
+                        <td class="small">@l.BorrowedAt.ToString("dd MMM HH:mm")</td>
+                        <td class="small">@l.DueAt.ToString("dd MMM HH:mm")</td>
+                        <td>
+                            <span class="badge @(l.Status == LoanStatus.Returned ? "text-bg-success" : l.Status == LoanStatus.Overdue ? "text-bg-danger" : "text-bg-warning")">
+                                @l.Status
+                            </span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @if (l.Status != LoanStatus.Returned)
+                            {
+                                <form asp-action="ReturnGear" asp-route-id="@l.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Mark Returned</button>
+                                </form>
+                            }
+                            @if (isOrganizer)
+                            {
+                                <a asp-action="Delete" asp-route-id="@l.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

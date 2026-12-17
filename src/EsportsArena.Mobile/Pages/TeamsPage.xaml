@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EsportsArena.Mobile.Pages.TeamsPage"
+             BackgroundColor="#0b1020"
+             Title="Teams &amp; Rosters">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="14" Spacing="12">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="Esports Teams &amp; Squads" FontSize="18" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
+                <Button x:Name="AddBtn" Grid.Column="1" Text="+ Add Team" Clicked="OnNewClicked" BackgroundColor="#00d4ff" TextColor="#0b1020" FontAttributes="Bold" />
+            </Grid>
+
+            <Border x:Name="EditorCard" IsVisible="False" BackgroundColor="#131a2f" Stroke="#7c3aed" StrokeShape="RoundRectangle 12" Padding="12">
+                <VerticalStackLayout Spacing="8">
+                    <Label x:Name="EditorTitle" Text="Create Team" FontAttributes="Bold" TextColor="#c4b5fd" />
+                    <Grid ColumnDefinitions="2*,*" ColumnSpacing="8">
+                        <Entry x:Name="NameEntry" Placeholder="Team Name" TextColor="White" BackgroundColor="#19223c" />
+                        <Entry x:Name="TagEntry" Grid.Column="1" Placeholder="Tag (VGD)" TextColor="White" BackgroundColor="#19223c" />
+                    </Grid>
+                    <Entry x:Name="GameEntry" Placeholder="Game Title" TextColor="White" BackgroundColor="#19223c" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Entry x:Name="CaptainEntry" Placeholder="Captain Name" TextColor="White" BackgroundColor="#19223c" />
+                        <Entry x:Name="CoachEntry" Grid.Column="1" Placeholder="Coach Name" TextColor="White" BackgroundColor="#19223c" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Text="Save" Clicked="OnSaveClicked" BackgroundColor="#10b981" TextColor="White" FontAttributes="Bold" />
+                        <Button Grid.Column="1" Text="Cancel" Clicked="OnCancelClicked" BackgroundColor="#334155" TextColor="White" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <CollectionView x:Name="TeamsList" SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border BackgroundColor="#131a2f" Stroke="#1e293b" StrokeShape="RoundRectangle 10" Padding="12" Margin="0,0,0,8">
+                            <VerticalStackLayout Spacing="6">
+                                <Label FontSize="16" FontAttributes="Bold" TextColor="White">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="[" TextColor="#00d4ff" />
+                                            <Span Text="{Binding Tag}" TextColor="#00d4ff" />
+                                            <Span Text="] " TextColor="#00d4ff" />
+                                            <Span Text="{Binding Name}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <Label FontSize="12" TextColor="#94a3b8">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding GameTitle}" TextColor="#f59e0b" />
+                                            <Span Text=" • Captain: " />
+                                            <Span Text="{Binding CaptainName}" />
+                                            <Span Text=" • Members: " />
+                                            <Span Text="{Binding MemberCount}" TextColor="#00d4ff" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <HorizontalStackLayout Spacing="6">
+                                    <Button Text="Roster" Clicked="OnRosterClicked" CommandParameter="{Binding .}" BackgroundColor="#1e293b" TextColor="#fbbf24" Padding="10,6" />
+                                    <Button Text="Edit" Clicked="OnEditItemClicked" CommandParameter="{Binding .}" BackgroundColor="#1e293b" TextColor="#00d4ff" Padding="10,6" />
+                                    <Button Text="Del" Clicked="OnDeleteItemClicked" CommandParameter="{Binding .}" BackgroundColor="#3f1d2b" TextColor="#fb7185" Padding="10,6" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Border x:Name="RosterCard" IsVisible="False" BackgroundColor="#131a2f" Stroke="#f59e0b" StrokeShape="RoundRectangle 12" Padding="12">
+                <VerticalStackLayout Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label x:Name="RosterHeader" Text="Team Roster" FontSize="15" FontAttributes="Bold" TextColor="#fbbf24" VerticalOptions="Center" />
+                        <Button Grid.Column="1" Text="Close" Clicked="OnCloseRosterClicked" BackgroundColor="#334155" TextColor="White" Padding="10,4" />
+                    </Grid>
+
+                    <VerticalStackLayout x:Name="RecruitPanel" IsVisible="False" Spacing="6">
+                        <Label Text="Recruit Free Agent to Roster" FontSize="12" TextColor="#cbd5e1" />
+                        <Picker x:Name="FreeAgentPicker" Title="Select Free Agent" TextColor="White" BackgroundColor="#19223c" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Entry x:Name="MemberRoleEntry" Placeholder="In-Game Role (e.g. IGL, Duelist)" Text="Flex" TextColor="White" BackgroundColor="#19223c" />
+                            <Button Grid.Column="1" Text="Add Member" Clicked="OnAddMemberClicked" BackgroundColor="#10b981" TextColor="White" FontAttributes="Bold" />
+                        </Grid>
+                    </VerticalStackLayout>
+
+                    <CollectionView x:Name="RosterList" SelectionMode="None">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border BackgroundColor="#19223c" Stroke="#334155" StrokeShape="RoundRectangle 8" Padding="10" Margin="0,0,0,6">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                        <VerticalStackLayout>
+                                            <Label Text="{Binding InGameName}" FontAttributes="Bold" TextColor="#00d4ff" />
+                                            <Label FontSize="12" TextColor="#cbd5e1">
+                                                <Label.FormattedText>
+                                                    <FormattedString>
+                                                        <Span Text="{Binding InGameRole}" />
+                                                        <Span Text=" • " />
+                                                        <Span Text="{Binding RankTier}" TextColor="#fbbf24" />
+                                                    </FormattedString>
+                                                </Label.FormattedText>
+                                            </Label>
+                                        </VerticalStackLayout>
+                                        <HorizontalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                            <Button Text="Role" Clicked="OnEditMemberRoleClicked" CommandParameter="{Binding .}" BackgroundColor="#1e293b" TextColor="#00d4ff" Padding="8,4" />
+                                            <Button Text="Kick" Clicked="OnRemoveMemberClicked" CommandParameter="{Binding .}" BackgroundColor="#3f1d2b" TextColor="#fb7185" Padding="8,4" />
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

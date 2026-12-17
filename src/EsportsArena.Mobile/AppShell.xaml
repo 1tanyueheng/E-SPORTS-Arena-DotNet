@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="EsportsArena.Mobile.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:EsportsArena.Mobile"
+    xmlns:pages="clr-namespace:EsportsArena.Mobile.Pages"
+    Shell.FlyoutBehavior="Flyout"
+    Shell.BackgroundColor="#0b1020"
+    Shell.ForegroundColor="#00d4ff"
+    Shell.TitleColor="#e6ecff"
+    FlyoutBackgroundColor="#131a2f"
+    Title="E-S.P.O.R.T.S Arena">
+
+    <ShellContent
+        Title="Sign In"
+        FlyoutItemIsVisible="False"
+        ContentTemplate="{DataTemplate pages:LoginPage}"
+        Route="LoginPage" />
+
+    <FlyoutItem Title="Portal / Dashboard" Icon="dotnet_bot.png">
+        <ShellContent Title="Portal Home" ContentTemplate="{DataTemplate local:MainPage}" Route="MainPage" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Players">
+        <ShellContent Title="Players" ContentTemplate="{DataTemplate pages:PlayersPage}" Route="PlayersPage" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Teams">
+        <ShellContent Title="Teams" ContentTemplate="{DataTemplate pages:TeamsPage}" Route="TeamsPage" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Tournaments &amp; Standings">
+        <ShellContent Title="Tournaments" ContentTemplate="{DataTemplate pages:TournamentsPage}" Route="TournamentsPage" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Bookings &amp; QR Pass">
+        <ShellContent Title="Bookings" ContentTemplate="{DataTemplate pages:BookingsPage}" Route="BookingsPage" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Esports Gear">
+        <ShellContent Title="Esports Gear" ContentTemplate="{DataTemplate pages:GearPage}" Route="GearPage" />
+    </FlyoutItem>
+
+</Shell>

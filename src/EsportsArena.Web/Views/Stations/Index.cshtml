@@ -1,0 +1,46 @@
+@using EsportsArena.Web.Services
+@model IEnumerable<GamingStation>
+@{
+    ViewData["Title"] = "Gaming Stations";
+    var isOrganizer = User.IsOrganizer();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-0">Gaming Arena PCs &amp; Consoles</h1>
+        <small class="text-secondary">View high-spec rigs, zones, and availability status.</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Bookings" asp-action="Index" class="btn btn-outline-light">My Bookings</a>
+        @if (isOrganizer)
+        {
+            <a asp-action="Create" class="btn btn-info text-dark fw-semibold">+ Add Station</a>
+        }
+    </div>
+</div>
+
+<div class="row g-3">
+    @foreach (var s in Model)
+    {
+        <div class="col-md-6 col-xl-4">
+            <div class="arena-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fs-5 fw-bold text-info">@s.StationCode</span>
+                        <span class="badge @(s.Status == StationStatus.Available ? "text-bg-success" : s.Status == StationStatus.Maintenance ? "text-bg-danger" : "text-bg-warning")">@s.Status</span>
+                    </div>
+                    <div class="small text-secondary mb-2">Zone: <strong class="text-light">@s.Zone</strong></div>
+                    <p class="small mb-3">@s.HardwareSpecs</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a asp-controller="Bookings" asp-action="Create" asp-route-stationId="@s.Id" class="btn btn-sm btn-outline-light flex-grow-1">Book Slot</a>
+                    @if (isOrganizer)
+                    {
+                        <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-info">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@s.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

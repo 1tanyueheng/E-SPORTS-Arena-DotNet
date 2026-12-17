@@ -1,0 +1,45 @@
+@model GearItem
+@{
+    ViewData["Title"] = "Add Gear";
+}
+
+<div class="arena-card p-4 mx-auto" style="max-width: 600px;">
+    <h1 class="h4 fw-bold mb-3">Add Esports Gear Item</h1>
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="Category" class="form-label"></label>
+                <input asp-for="Category" class="form-control" placeholder="Headset / Mouse / Keyboard / Controller" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="SerialCode" class="form-label"></label>
+                <input asp-for="SerialCode" class="form-control text-uppercase" placeholder="GEAR-HD-05" />
+                <span asp-validation-for="SerialCode" class="text-danger small"></span>
+            </div>
+        </div>
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <label asp-for="Condition" class="form-label"></label>
+                <select asp-for="Condition" asp-items="Html.GetEnumSelectList<GearCondition>()" class="form-select"></select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="TotalQuantity" class="form-label"></label>
+                <input asp-for="TotalQuantity" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="AvailableQuantity" class="form-label"></label>
+                <input asp-for="AvailableQuantity" class="form-control" />
+                <span asp-validation-for="AvailableQuantity" class="text-danger small"></span>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-info text-dark fw-semibold">Save Gear</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>

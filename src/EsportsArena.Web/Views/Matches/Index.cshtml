@@ -1,0 +1,60 @@
+@using EsportsArena.Web.Services
+@model IEnumerable<Match>
+@{
+    ViewData["Title"] = "Matches & Scores";
+    var isOrganizer = User.IsOrganizer();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-0">Match Fixtures &amp; Scores</h1>
+        <small class="text-secondary">Schedule matches and update live/final scores to recalculate tournament standings.</small>
+    </div>
+    @if (isOrganizer)
+    {
+        <a asp-action="Create" class="btn btn-info text-dark fw-semibold">+ Schedule Match</a>
+    }
+</div>
+
+<div class="arena-card p-3">
+    <div class="table-responsive">
+        <table class="table table-arena table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Tournament</th>
+                    <th>Team A</th>
+                    <th class="text-center">Score</th>
+                    <th>Team B</th>
+                    <th>Scheduled</th>
+                    <th>Status</th>
+                    <th>Winner</th>
+                    @if (isOrganizer)
+                    {
+                        <th class="text-end">Actions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model)
+                {
+                    <tr>
+                        <td class="small text-secondary">@m.Tournament?.Name</td>
+                        <td class="fw-semibold">@m.TeamA?.Name</td>
+                        <td class="text-center fw-bold text-info">@m.ScoreA - @m.ScoreB</td>
+                        <td class="fw-semibold">@m.TeamB?.Name</td>
+                        <td class="small">@m.ScheduledAt.ToString("dd MMM yyyy HH:mm")</td>
+                        <td><span class="badge @(m.Status == MatchStatus.Completed ? "text-bg-success" : m.Status == MatchStatus.Live ? "text-bg-danger" : "text-bg-warning")">@m.Status</span></td>
+                        <td>@m.WinnerTeamName</td>
+                        @if (isOrganizer)
+                        {
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Edit" asp-route-id="@m.Id" class="btn btn-sm btn-outline-info">Edit / Score</a>
+                                <a asp-action="Delete" asp-route-id="@m.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

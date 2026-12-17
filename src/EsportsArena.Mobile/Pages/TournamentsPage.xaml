@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EsportsArena.Mobile.Pages.TournamentsPage"
+             BackgroundColor="#0b1020"
+             Title="Tournaments &amp; Standings">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="14" Spacing="12">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="Esports Tournaments (CRUD)" FontSize="18" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
+                <Button x:Name="AddBtn" Grid.Column="1" Text="+ Add" Clicked="OnNewClicked" BackgroundColor="#00d4ff" TextColor="#0b1020" FontAttributes="Bold" />
+            </Grid>
+
+            <Border x:Name="EditorCard" IsVisible="False" BackgroundColor="#131a2f" Stroke="#f59e0b" StrokeShape="RoundRectangle 12" Padding="12">
+                <VerticalStackLayout Spacing="8">
+                    <Label x:Name="EditorTitle" Text="New Tournament" FontAttributes="Bold" TextColor="#fbbf24" />
+                    <Entry x:Name="NameEntry" Placeholder="Tournament Name" TextColor="White" BackgroundColor="#19223c" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Entry x:Name="GameEntry" Placeholder="Game Title" TextColor="White" BackgroundColor="#19223c" />
+                        <Entry x:Name="FormatEntry" Grid.Column="1" Placeholder="Format" TextColor="White" BackgroundColor="#19223c" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Entry x:Name="PrizeEntry" Placeholder="Prize Pool (RM)" Keyboard="Numeric" TextColor="White" BackgroundColor="#19223c" />
+                        <Entry x:Name="MaxTeamsEntry" Grid.Column="1" Placeholder="Max Teams" Keyboard="Numeric" TextColor="White" BackgroundColor="#19223c" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Text="Save" Clicked="OnSaveClicked" BackgroundColor="#10b981" TextColor="White" FontAttributes="Bold" />
+                        <Button Grid.Column="1" Text="Cancel" Clicked="OnCancelClicked" BackgroundColor="#334155" TextColor="White" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <CollectionView x:Name="TournamentsList" SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border BackgroundColor="#131a2f" Stroke="#1e293b" StrokeShape="RoundRectangle 10" Padding="12" Margin="0,0,0,8">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{Binding Name}" FontSize="15" FontAttributes="Bold" TextColor="#00d4ff" />
+                                <Label FontSize="12" TextColor="#cbd5e1">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding GameTitle}" />
+                                            <Span Text=" • " />
+                                            <Span Text="{Binding Format}" />
+                                            <Span Text=" • RM " />
+                                            <Span Text="{Binding PrizePool, StringFormat='{0:N0}'}" TextColor="#f59e0b" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <HorizontalStackLayout Spacing="8">
+                                    <Button Text="Standings" Clicked="OnViewStandingsClicked" CommandParameter="{Binding .}" BackgroundColor="#1e293b" TextColor="#fbbf24" Padding="10,6" />
+                                    <Button Text="Edit" Clicked="OnEditItemClicked" CommandParameter="{Binding .}" BackgroundColor="#1e293b" TextColor="#00d4ff" Padding="10,6" />
+                                    <Button Text="Delete" Clicked="OnDeleteItemClicked" CommandParameter="{Binding .}" BackgroundColor="#3f1d2b" TextColor="#fb7185" Padding="10,6" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Label x:Name="StandingsHeader" Text="LIVE LEADERBOARD STANDINGS" FontSize="13" FontAttributes="Bold" TextColor="#fbbf24" Margin="0,6,0,0" />
+            <CollectionView x:Name="StandingsList" SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border BackgroundColor="#131a2f" Stroke="#334155" StrokeShape="RoundRectangle 8" Padding="10" Margin="0,0,0,6">
+                            <Grid ColumnDefinitions="36,*,Auto" ColumnSpacing="8">
+                                <Label Text="{Binding Rank, StringFormat='#{0}'}" FontAttributes="Bold" TextColor="#00d4ff" VerticalOptions="Center" />
+                                <Label Grid.Column="1" VerticalOptions="Center" TextColor="White">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="[" TextColor="#94a3b8" />
+                                            <Span Text="{Binding TeamTag}" TextColor="#94a3b8" />
+                                            <Span Text="] " TextColor="#94a3b8" />
+                                            <Span Text="{Binding TeamName}" FontAttributes="Bold" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <Label Grid.Column="2" VerticalOptions="Center" FontAttributes="Bold" TextColor="#10b981">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding Wins}" />
+                                            <Span Text="W-" />
+                                            <Span Text="{Binding Losses}" />
+                                            <Span Text="L • " />
+                                            <Span Text="{Binding Points}" />
+                                            <Span Text=" pts" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

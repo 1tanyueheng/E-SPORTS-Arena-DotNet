@@ -1,0 +1,75 @@
+@using EsportsArena.Web.Services
+@model IEnumerable<Team>
+@{
+    ViewData["Title"] = "Esports Teams";
+    var isOrganizer = User.IsOrganizer();
+    var isCaptain = User.IsCaptain();
+    int? myTeamId = ViewBag.MyTeamId as int?;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-0">Esports Teams &amp; Rosters</h1>
+        <small class="text-secondary">Module 2 — Organize squads, team tags, captains, coaches, and rosters.</small>
+    </div>
+    @if (isOrganizer)
+    {
+        <a asp-action="Create" class="btn btn-info text-dark fw-semibold"><i class="bi bi-plus-lg me-1"></i>Create Team</a>
+    }
+</div>
+
+<div class="arena-card p-3 mb-3">
+    <form method="get" class="row g-2">
+        <div class="col-md-9">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search team name, tag, or game..." />
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-info w-100">Search</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="row g-3">
+    @foreach (var team in Model)
+    {
+        var canManageThisTeam = isOrganizer || (isCaptain && myTeamId == team.Id);
+        <div class="col-md-6 col-xl-4">
+            <div class="arena-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge text-bg-info text-dark fw-bold px-3 py-2">@team.Tag</span>
+                        <span class="small text-secondary">@team.GameTitle</span>
+                    </div>
+                    <h2 class="h5 fw-bold mb-1">
+                        @team.Name
+                        @if (myTeamId == team.Id)
+                        {
+                            <span class="badge text-bg-warning ms-1 small">My Team</span>
+                        }
+                    </h2>
+                    <div class="small text-secondary mb-3">
+                        Captain: <span class="text-light">@team.CaptainName</span><br />
+                        Coach: <span class="text-light">@(string.IsNullOrWhiteSpace(team.CoachName) ? "N/A" : team.CoachName)</span>
+                    </div>
+                    <div class="small mb-3">
+                        <i class="bi bi-people me-1 text-info"></i><strong>@team.Players.Count</strong> Roster Member(s)
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a asp-action="Details" asp-route-id="@team.Id" class="btn btn-sm btn-outline-light flex-grow-1">
+                        @(canManageThisTeam ? "Manage Roster" : "View Roster")
+                    </a>
+                    @if (canManageThisTeam)
+                    {
+                        <a asp-action="Edit" asp-route-id="@team.Id" class="btn btn-sm btn-outline-info">Edit</a>
+                    }
+                    @if (isOrganizer)
+                    {
+                        <a asp-action="Delete" asp-route-id="@team.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

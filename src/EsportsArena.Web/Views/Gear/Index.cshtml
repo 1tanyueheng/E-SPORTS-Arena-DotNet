@@ -1,0 +1,63 @@
+@using EsportsArena.Web.Services
+@model IEnumerable<GearItem>
+@{
+    ViewData["Title"] = "Esports Gear Inventory";
+    var isOrganizer = User.IsOrganizer();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-0">Esports Gear &amp; Peripherals Inventory</h1>
+        <small class="text-secondary">Module 5 — Track headsets, mice, keyboards, controllers, and available units.</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Loans" asp-action="Index" class="btn btn-outline-light">Gear Loans</a>
+        @if (isOrganizer)
+        {
+            <a asp-action="Create" class="btn btn-info text-dark fw-semibold">+ Add Gear</a>
+        }
+        else
+        {
+            <a asp-controller="Loans" asp-action="Create" class="btn btn-info text-dark fw-semibold">Borrow Gear</a>
+        }
+    </div>
+</div>
+
+<div class="arena-card p-3">
+    <div class="table-responsive">
+        <table class="table table-arena table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Asset Code</th>
+                    <th>Gear Name</th>
+                    <th>Category</th>
+                    <th>Condition</th>
+                    <th class="text-center">Available / Total</th>
+                    @if (isOrganizer)
+                    {
+                        <th class="text-end">Actions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var g in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-info">@g.SerialCode</td>
+                        <td>@g.Name</td>
+                        <td>@g.Category</td>
+                        <td><span class="badge @(g.Condition == GearCondition.Excellent ? "text-bg-success" : g.Condition == GearCondition.Good ? "text-bg-info" : "text-bg-danger")">@g.Condition</span></td>
+                        <td class="text-center fw-semibold">@g.AvailableQuantity / @g.TotalQuantity</td>
+                        @if (isOrganizer)
+                        {
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Edit" asp-route-id="@g.Id" class="btn btn-sm btn-outline-info">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@g.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
