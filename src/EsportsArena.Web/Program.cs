@@ -1,7 +1,13 @@
+using System.Globalization;
 using EsportsArena.Web.Data;
 using EsportsArena.Web.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+
+var enCulture = new CultureInfo("en-US");
+CultureInfo.DefaultThreadCurrentCulture = enCulture;
+CultureInfo.DefaultThreadCurrentUICulture = enCulture;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -46,6 +52,12 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseStaticFiles();
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(enCulture),
+    SupportedCultures = new List<CultureInfo> { enCulture },
+    SupportedUICultures = new List<CultureInfo> { enCulture }
+});
 app.UseRouting();
 app.UseCors("MobileApi");
 app.UseAuthentication();

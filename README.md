@@ -44,9 +44,10 @@ EsportsArena.sln
 ## Screenshots Preview
 ![Login and Quick Role Demo](docs/screenshots/01-web-login-roles.png)
 ![Organizer Command Center](docs/screenshots/02-organizer-dashboard.png)
-![Tournament Standings](docs/screenshots/03-tournament-standings.png)
+![Tournament Registration, Approval and Auto-Arrange](docs/screenshots/03-tournament-standings.png)
 ![Booking QR Pass](docs/screenshots/04-booking-qr-pass.png)
-![Captain Roster Management](docs/screenshots/07-captain-roster-management.png)
+![Workers and Availability Approval](docs/screenshots/05-workers-shifts.png)
+![Captain Roster Management](docs/screenshots/12-captain-roster-management.png)
 
 ---
 

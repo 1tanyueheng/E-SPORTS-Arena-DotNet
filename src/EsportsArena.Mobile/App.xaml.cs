@@ -1,16 +1,20 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using System.Globalization;
 
 namespace EsportsArena.Mobile;
 
 public partial class App : Application
 {
-	public App()
-	{
-		InitializeComponent();
-	}
+    public App()
+    {
+        var enCulture = new CultureInfo("en-US");
+        CultureInfo.DefaultThreadCurrentCulture = enCulture;
+        CultureInfo.DefaultThreadCurrentUICulture = enCulture;
 
-	protected override Window CreateWindow(IActivationState? activationState)
-	{
-		return new Window(new AppShell());
-	}
+        InitializeComponent();
+    }
+
+    protected override Window CreateWindow(IActivationState? activationState)
+    {
+        return new Window(new AppShell());
+    }
 }
