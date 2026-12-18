@@ -42,12 +42,18 @@ EsportsArena.sln
 ---
 
 ## Screenshots Preview
+### Web Application (ASP.NET Core MVC .NET 10)
 ![Login and Quick Role Demo](docs/screenshots/01-web-login-roles.png)
 ![Organizer Command Center](docs/screenshots/02-organizer-dashboard.png)
 ![Tournament Registration, Approval and Auto-Arrange](docs/screenshots/03-tournament-standings.png)
 ![Booking QR Pass](docs/screenshots/04-booking-qr-pass.png)
 ![Workers and Availability Approval](docs/screenshots/05-workers-shifts.png)
 ![Captain Roster Management](docs/screenshots/12-captain-roster-management.png)
+
+### Mobile Application (.NET MAUI)
+| Login & Roles | Command Center | Station Bookings | Teams & Rosters | Room Ops (Games/Maint/Shifts) | Announcements |
+|---|---|---|---|---|---|
+| ![Mobile Login](docs/screenshots/14-mobile-login.png) | ![Mobile Dashboard](docs/screenshots/15-mobile-dashboard.png) | ![Mobile Bookings](docs/screenshots/16-mobile-bookings.png) | ![Mobile Teams](docs/screenshots/17-mobile-teams.png) | ![Mobile Room Ops](docs/screenshots/19-mobile-room-ops.png) | ![Mobile Announcements](docs/screenshots/20-mobile-announcements.png) |
 
 ---
 
