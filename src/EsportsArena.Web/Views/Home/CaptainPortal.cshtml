@@ -1,7 +1,7 @@
 @model Player?
 @{
     ViewData["Title"] = "Team Captain Portal";
-    var summary = ViewBag.Summary as DashboardSummaryDto ?? new DashboardSummaryDto();
+    var standings = (List<StandingRowDto>)ViewBag.TopStandings;
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
@@ -103,7 +103,7 @@
                         <tr><th>#</th><th>Team</th><th class="text-center">P</th><th class="text-center">W</th><th class="text-center">L</th><th class="text-end">Pts</th></tr>
                     </thead>
                     <tbody>
-                        @foreach (var row in summary.TopStandings)
+                        @foreach (var row in standings)
                         {
                             <tr>
                                 <td class="fw-bold text-info">@row.Rank</td>

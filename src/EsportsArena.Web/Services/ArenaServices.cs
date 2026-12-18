@@ -1,6 +1,5 @@
 using EsportsArena.Shared;
 using EsportsArena.Web.Data;
-using EsportsArena.Web.Models;
 using Microsoft.EntityFrameworkCore;
 using QRCoder;
 
@@ -27,36 +26,38 @@ public class ArenaService
 
     public async Task<List<StandingRowDto>> GetStandingsAsync(int? tournamentId = null)
     {
-        var query = _db.Matches
-            .Include(m => m.TeamA)
-            .Include(m => m.TeamB)
-            .Where(m => m.Status == MatchStatus.Completed);
+        var query = _db.Matches.Where(m => m.Status == MatchStatus.Completed);
 
         if (tournamentId.HasValue)
         {
             query = query.Where(m => m.TournamentId == tournamentId.Value);
         }
 
-        var completedMatches = await query.ToListAsync();
+        // Stream scores and labels so memory grows with the team count, not the match history.
+        var completedMatches = query.Select(m => new
+        {
+            m.TeamAId, NameA = m.TeamA!.Name, TagA = m.TeamA.Tag, m.ScoreA,
+            m.TeamBId, NameB = m.TeamB!.Name, TagB = m.TeamB.Tag, m.ScoreB
+        }).AsAsyncEnumerable();
         var map = new Dictionary<int, StandingRowDto>();
 
-        StandingRowDto GetOrCreate(Team? team, int fallbackId)
+        StandingRowDto GetOrCreate(int teamId, string? name, string? tag)
         {
-            if (map.TryGetValue(fallbackId, out var row)) return row;
+            if (map.TryGetValue(teamId, out var row)) return row;
             row = new StandingRowDto
             {
-                TeamId = fallbackId,
-                TeamName = team?.Name ?? $"Team #{fallbackId}",
-                TeamTag = team?.Tag ?? "TM"
+                TeamId = teamId,
+                TeamName = name ?? $"Team #{teamId}",
+                TeamTag = tag ?? "TM"
             };
-            map[fallbackId] = row;
+            map[teamId] = row;
             return row;
         }
 
-        foreach (var match in completedMatches)
+        await foreach (var match in completedMatches)
         {
-            var rowA = GetOrCreate(match.TeamA, match.TeamAId);
-            var rowB = GetOrCreate(match.TeamB, match.TeamBId);
+            var rowA = GetOrCreate(match.TeamAId, match.NameA, match.TagA);
+            var rowB = GetOrCreate(match.TeamBId, match.NameB, match.TagB);
 
             rowA.Played++;
             rowB.Played++;
@@ -99,14 +100,14 @@ public class ArenaService
         return ordered;
     }
 
-    public async Task<DashboardSummaryDto> GetDashboardSummaryAsync()
+    public async Task<List<StandingRowDto>> GetTopStandingsAsync()
+        => (await GetStandingsAsync()).Take(5).ToList();
+
+    public Task<List<MatchDto>> GetRecentMatchesAsync()
     {
-        var standings = await GetStandingsAsync();
-        var recentMatches = await _db.Matches
-            .Include(m => m.Tournament)
-            .Include(m => m.TeamA)
-            .Include(m => m.TeamB)
+        return _db.Matches
             .OrderByDescending(m => m.ScheduledAt)
+            .ThenByDescending(m => m.Id)
             .Take(5)
             .Select(m => new MatchDto
             {
@@ -128,7 +129,10 @@ public class ArenaService
                     : "Draw"
             })
             .ToListAsync();
+    }
 
+    public async Task<DashboardSummaryDto> GetDashboardSummaryAsync()
+    {
         var playersByGame = await _db.Players
             .GroupBy(p => p.PrimaryGame)
             .Select(g => new { Game = g.Key, Count = g.Count() })
@@ -136,22 +140,23 @@ public class ArenaService
 
         var bookingsByStatus = await _db.StationBookings
             .GroupBy(b => b.Status)
-            .Select(g => new { Status = g.Key.ToString(), Count = g.Count() })
+            .Select(g => new { Status = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.Status, x => x.Count);
 
         return new DashboardSummaryDto
         {
-            TotalPlayers = await _db.Players.CountAsync(),
+            TotalPlayers = playersByGame.Values.Sum(),
             TotalTeams = await _db.Teams.CountAsync(),
             ActiveTournaments = await _db.Tournaments.CountAsync(t => t.Status != TournamentStatus.Completed),
             UpcomingMatches = await _db.Matches.CountAsync(m => m.Status == MatchStatus.Scheduled || m.Status == MatchStatus.Live),
             AvailableStations = await _db.GamingStations.CountAsync(s => s.Status == StationStatus.Available),
-            ActiveBookings = await _db.StationBookings.CountAsync(b => b.Status == BookingStatus.Confirmed || b.Status == BookingStatus.CheckedIn),
+            ActiveBookings = bookingsByStatus.GetValueOrDefault(BookingStatus.Confirmed)
+                + bookingsByStatus.GetValueOrDefault(BookingStatus.CheckedIn),
             ActiveGearLoans = await _db.GearLoans.CountAsync(l => l.Status == LoanStatus.Active || l.Status == LoanStatus.Overdue),
-            RecentMatches = recentMatches,
-            TopStandings = standings.Take(5).ToList(),
+            RecentMatches = await GetRecentMatchesAsync(),
+            TopStandings = await GetTopStandingsAsync(),
             PlayersByGame = playersByGame,
-            BookingsByStatus = bookingsByStatus
+            BookingsByStatus = bookingsByStatus.ToDictionary(x => x.Key.ToString(), x => x.Value)
         };
     }
 

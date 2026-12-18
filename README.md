@@ -7,7 +7,7 @@ Campus & Community Esports Management System built on **.NET 10** with **ASP.NET
 ## System Architecture
 
 ```text
-EsportsArena.sln
+EsportsArena.slnx
 ├── src/
 │   ├── EsportsArena.Shared/   # Shared DTOs, Auth Contracts & Enums (net10.0)
 │   ├── EsportsArena.Web/      # ASP.NET Core MVC (.NET 10) + EF Core SQL Server + REST API (/api/*)
@@ -99,7 +99,7 @@ Connection string in `src/EsportsArena.Web/appsettings.json`:
 - Open **SQL Server Management Studio (SSMS)** and run `database/EsportsArena_SSMS.sql` to inspect all tables.
 
 ### 2. Run Web App (Project 1 — ASP.NET Core MVC)
-- **Visual Studio (IIS Express):** Open `EsportsArena.sln`, set `EsportsArena.Web` as startup, select **`IIS Express`** (`http://localhost:50210`), and press **F5**.
+- **Visual Studio (IIS Express):** Open `EsportsArena.slnx`, set `EsportsArena.Web` as startup, select **`IIS Express`** (`http://localhost:50210`), and press **F5**.
 - **CLI (`http` profile for Mobile / Android Emulator):**
   ```powershell
   dotnet run --project src/EsportsArena.Web/EsportsArena.Web.csproj --launch-profile http
@@ -114,3 +114,10 @@ Ensure `EsportsArena.Web` is running first, then:
   ```
   *(Use `http://localhost:50210` in the API URL field if running Web on IIS Express, or `http://localhost:5021` for the `http` profile.)*
 - **Android Emulator:** Target `net10.0-android` in Visual Studio (`http://10.0.2.2:5021` is configured automatically).
+
+### Keeping local builds small
+
+- For web work, run the web project above. Building the entire solution also generates MAUI runtimes, Android packages and intermediate files for multiple CPU architectures.
+- On Windows, MAUI builds Android and Windows by default. Select a single platform with `-f`, for example `dotnet build src/EsportsArena.Mobile -f net10.0-android`. Apple targets are enabled on macOS. To include them on Windows with the appropriate workloads, pass `-p:IncludeAppleTargets=true`.
+- Windows web Debug builds copy native dependencies for the local SDK architecture. Release stays portable by default. Let `dotnet build` restore packages when switching configurations.
+- To reclaim space, close Visual Studio and stop the app, then remove the `bin` and `obj` directories inside each of the three projects under `src`. Save any APKs or other build outputs you need first. The next build recreates the directories. Git already ignores them.
