@@ -21,6 +21,7 @@ public class AppDbContext : DbContext
     public DbSet<MaintenanceLog> MaintenanceLogs => Set<MaintenanceLog>();
     public DbSet<WorkerShift> WorkerShifts => Set<WorkerShift>();
     public DbSet<Announcement> Announcements => Set<Announcement>();
+    public DbSet<TournamentRegistration> TournamentRegistrations => Set<TournamentRegistration>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -107,6 +108,19 @@ public class AppDbContext : DbContext
             entity.HasOne(w => w.Worker)
                   .WithMany(p => p.WorkerShifts)
                   .HasForeignKey(w => w.WorkerId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<TournamentRegistration>(entity =>
+        {
+            entity.HasIndex(r => new { r.TournamentId, r.TeamId }).IsUnique();
+            entity.HasOne(r => r.Tournament)
+                  .WithMany(t => t.Registrations)
+                  .HasForeignKey(r => r.TournamentId)
+                  .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(r => r.Team)
+                  .WithMany(t => t.TournamentRegistrations)
+                  .HasForeignKey(r => r.TeamId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
     }

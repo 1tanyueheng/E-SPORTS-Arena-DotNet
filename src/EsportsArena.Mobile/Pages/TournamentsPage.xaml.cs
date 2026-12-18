@@ -8,6 +8,7 @@ public partial class TournamentsPage : ContentPage
     private readonly ArenaApiClient _api;
     private readonly SessionService _session;
     private TournamentDto? _editing;
+    private TournamentDto? _selectedTournament;
 
     public TournamentsPage(ArenaApiClient api, SessionService session)
     {
@@ -27,13 +28,35 @@ public partial class TournamentsPage : ContentPage
     {
         try
         {
-            TournamentsList.ItemsSource = await _api.GetTournamentsAsync();
+            var list = await _api.GetTournamentsAsync();
+            TournamentsList.ItemsSource = list;
             StandingsList.ItemsSource = await _api.GetStandingsAsync();
+            if (_selectedTournament == null && list.Count > 0)
+            {
+                _selectedTournament = list[0];
+            }
+            if (_selectedTournament != null)
+            {
+                await LoadTournamentDetailsAsync(_selectedTournament);
+            }
         }
         catch (Exception ex)
         {
             await DisplayAlertAsync("Connection Error", ex.Message, "OK");
         }
+    }
+
+    private async Task LoadTournamentDetailsAsync(TournamentDto t)
+    {
+        _selectedTournament = t;
+        RegPanel.IsVisible = true;
+        RegHeader.Text = $"REGISTERED TEAMS — {t.Name.ToUpperInvariant()}";
+        RegisterMyTeamBtn.IsVisible = _session.IsCaptain && _session.CurrentUser?.TeamId != null;
+        ArrangeMatchesBtn.IsVisible = _session.IsOrganizer;
+        RegistrationsList.ItemsSource = await _api.GetTournamentRegistrationsAsync(t.Id);
+
+        StandingsHeader.Text = $"STANDINGS — {t.Name.ToUpperInvariant()}";
+        StandingsList.ItemsSource = await _api.GetStandingsAsync(t.Id);
     }
 
     private void OnNewClicked(object? sender, EventArgs e)
@@ -119,7 +142,54 @@ public partial class TournamentsPage : ContentPage
     private async void OnViewStandingsClicked(object? sender, EventArgs e)
     {
         if ((sender as Button)?.CommandParameter is not TournamentDto t) return;
-        StandingsHeader.Text = $"STANDINGS — {t.Name.ToUpperInvariant()}";
-        StandingsList.ItemsSource = await _api.GetStandingsAsync(t.Id);
+        await LoadTournamentDetailsAsync(t);
+    }
+
+    private async void OnRegisterMyTeamClicked(object? sender, EventArgs e)
+    {
+        if (_selectedTournament == null || _session.CurrentUser?.TeamId == null) return;
+        var (ok, err) = await _api.RegisterTeamForTournamentAsync(
+            _selectedTournament.Id,
+            _session.CurrentUser.TeamId.Value,
+            $"Registered via Mobile by {_session.CurrentUser.InGameName}");
+
+        if (!ok)
+        {
+            await DisplayAlertAsync("Registration", err ?? "Could not register team.", "OK");
+            return;
+        }
+        await DisplayAlertAsync("Submitted", "Team registered! Waiting for KOSISWA Admin approval.", "OK");
+        await LoadTournamentDetailsAsync(_selectedTournament);
+    }
+
+    private async void OnApproveRegClicked(object? sender, EventArgs e)
+    {
+        if (!_session.IsOrganizer)
+        {
+            await DisplayAlertAsync("Role Restriction", "Only KOSISWA Admin / Organizer can approve tournament registrations.", "OK");
+            return;
+        }
+        if ((sender as Button)?.CommandParameter is not TournamentRegistrationDto reg || _selectedTournament == null) return;
+
+        var (ok, err) = await _api.ApproveTournamentRegistrationAsync(reg.Id, ApprovalStatus.Approved);
+        if (!ok)
+        {
+            await DisplayAlertAsync("Error", err ?? "Approval failed.", "OK");
+            return;
+        }
+        await LoadTournamentDetailsAsync(_selectedTournament);
+    }
+
+    private async void OnArrangeMatchesClicked(object? sender, EventArgs e)
+    {
+        if (!_session.IsOrganizer || _selectedTournament == null) return;
+        var (ok, err, count) = await _api.ArrangeMatchesAsync(_selectedTournament.Id);
+        if (!ok)
+        {
+            await DisplayAlertAsync("Error", err ?? "Could not arrange matches.", "OK");
+            return;
+        }
+        await DisplayAlertAsync("Matches Arranged", $"Created {count} new match fixture(s) for approved teams!", "OK");
+        await LoadTournamentDetailsAsync(_selectedTournament);
     }
 }

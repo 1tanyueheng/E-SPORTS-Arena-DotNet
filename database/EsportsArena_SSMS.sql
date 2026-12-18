@@ -36,7 +36,9 @@ SELECT 'MaintenanceLogs', COUNT(*) FROM dbo.MaintenanceLogs
 UNION ALL
 SELECT 'WorkerShifts', COUNT(*) FROM dbo.WorkerShifts
 UNION ALL
-SELECT 'Announcements', COUNT(*) FROM dbo.Announcements;
+SELECT 'Announcements', COUNT(*) FROM dbo.Announcements
+UNION ALL
+SELECT 'TournamentRegistrations', COUNT(*) FROM dbo.TournamentRegistrations;
 GO
 
 SELECT TOP 20 * FROM dbo.Players;

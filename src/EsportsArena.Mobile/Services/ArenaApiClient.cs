@@ -122,6 +122,12 @@ public class ArenaApiClient
         return resp.IsSuccessStatusCode ? (true, null) : (false, await resp.Content.ReadAsStringAsync());
     }
 
+    public async Task<(bool Ok, string? Error)> ApproveTeamAsync(int id, ApprovalStatus status)
+    {
+        var resp = await _http.PostAsync($"{_baseUrl}/api/teams/{id}/approve?status={status}", null);
+        return resp.IsSuccessStatusCode ? (true, null) : (false, await resp.Content.ReadAsStringAsync());
+    }
+
     // --- Tournaments & Standings CRUD ---
     public async Task<List<TournamentDto>> GetTournamentsAsync()
         => await _http.GetFromJsonAsync<List<TournamentDto>>($"{_baseUrl}/api/tournaments") ?? new();
@@ -132,6 +138,32 @@ public class ArenaApiClient
             ? $"{_baseUrl}/api/tournaments/{tournamentId}/standings"
             : $"{_baseUrl}/api/tournaments/standings";
         return await _http.GetFromJsonAsync<List<StandingRowDto>>(url) ?? new();
+    }
+
+    public async Task<List<TournamentRegistrationDto>> GetTournamentRegistrationsAsync(int tournamentId)
+        => await _http.GetFromJsonAsync<List<TournamentRegistrationDto>>($"{_baseUrl}/api/tournaments/{tournamentId}/registrations") ?? new();
+
+    public async Task<(bool Ok, string? Error)> RegisterTeamForTournamentAsync(int tournamentId, int teamId, string? notes = null)
+    {
+        var url = $"{_baseUrl}/api/tournaments/{tournamentId}/register?teamId={teamId}";
+        if (!string.IsNullOrWhiteSpace(notes)) url += $"&notes={Uri.EscapeDataString(notes)}";
+        var resp = await _http.PostAsync(url, null);
+        return resp.IsSuccessStatusCode ? (true, null) : (false, await resp.Content.ReadAsStringAsync());
+    }
+
+    public async Task<(bool Ok, string? Error)> ApproveTournamentRegistrationAsync(int regId, ApprovalStatus status)
+    {
+        var resp = await _http.PostAsync($"{_baseUrl}/api/tournaments/registrations/{regId}/approve?status={status}", null);
+        return resp.IsSuccessStatusCode ? (true, null) : (false, await resp.Content.ReadAsStringAsync());
+    }
+
+    public async Task<(bool Ok, string? Error, int Count)> ArrangeMatchesAsync(int tournamentId)
+    {
+        var resp = await _http.PostAsync($"{_baseUrl}/api/tournaments/{tournamentId}/arrange", null);
+        if (!resp.IsSuccessStatusCode)
+            return (false, await resp.Content.ReadAsStringAsync(), 0);
+        var count = await resp.Content.ReadFromJsonAsync<int>();
+        return (true, null, count);
     }
 
     public async Task<(bool Ok, string? Error)> CreateTournamentAsync(TournamentDto dto)

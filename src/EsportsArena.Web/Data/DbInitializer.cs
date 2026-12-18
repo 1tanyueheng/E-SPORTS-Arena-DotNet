@@ -58,6 +58,28 @@ public static class DbInitializer
                 );
             END
 
+            IF COL_LENGTH('dbo.Teams', 'ApprovalStatus') IS NULL
+            BEGIN
+                ALTER TABLE dbo.Teams
+                ADD [ApprovalStatus] int NOT NULL
+                CONSTRAINT DF_Teams_ApprovalStatus DEFAULT 1;
+            END
+
+            IF OBJECT_ID('dbo.TournamentRegistrations', 'U') IS NULL
+            BEGIN
+                CREATE TABLE [dbo].[TournamentRegistrations] (
+                    [Id] int NOT NULL IDENTITY(1,1) PRIMARY KEY,
+                    [TournamentId] int NOT NULL,
+                    [TeamId] int NOT NULL,
+                    [RegisteredAt] datetime2 NOT NULL,
+                    [Status] int NOT NULL,
+                    [Notes] nvarchar(150) NULL,
+                    CONSTRAINT [FK_TournamentRegistrations_Tournaments] FOREIGN KEY ([TournamentId]) REFERENCES [dbo].[Tournaments]([Id]) ON DELETE CASCADE,
+                    CONSTRAINT [FK_TournamentRegistrations_Teams] FOREIGN KEY ([TeamId]) REFERENCES [dbo].[Teams]([Id]) ON DELETE CASCADE
+                );
+                CREATE UNIQUE INDEX [IX_TournamentRegistrations_TournamentId_TeamId] ON [dbo].[TournamentRegistrations] ([TournamentId], [TeamId]);
+            END
+
             IF OBJECT_ID('dbo.Announcements', 'U') IS NULL
             BEGIN
                 CREATE TABLE [dbo].[Announcements] (
@@ -308,6 +330,22 @@ public static class DbInitializer
                 }
             );
             context.SaveChanges();
+        }
+
+        if (!context.TournamentRegistrations.Any())
+        {
+            var firstT = context.Tournaments.OrderBy(t => t.Id).FirstOrDefault();
+            var allTeams = context.Teams.OrderBy(t => t.Id).ToList();
+            if (firstT != null && allTeams.Count >= 4)
+            {
+                context.TournamentRegistrations.AddRange(
+                    new TournamentRegistration { TournamentId = firstT.Id, TeamId = allTeams[0].Id, RegisteredAt = DateTime.Now.AddDays(-3), Status = ApprovalStatus.Approved, Notes = "Registered by Captain VGD_Kuro" },
+                    new TournamentRegistration { TournamentId = firstT.Id, TeamId = allTeams[1].Id, RegisteredAt = DateTime.Now.AddDays(-3), Status = ApprovalStatus.Approved, Notes = "Registered by Captain PRP_WJT" },
+                    new TournamentRegistration { TournamentId = firstT.Id, TeamId = allTeams[3].Id, RegisteredAt = DateTime.Now.AddDays(-2), Status = ApprovalStatus.Approved, Notes = "Registered by Captain PWS_Vortex" },
+                    new TournamentRegistration { TournamentId = firstT.Id, TeamId = allTeams[2].Id, RegisteredAt = DateTime.Now.AddHours(-4), Status = ApprovalStatus.Pending, Notes = "Awaiting KOSISWA Admin approval" }
+                );
+                context.SaveChanges();
+            }
         }
     }
 }

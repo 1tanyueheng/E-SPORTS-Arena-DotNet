@@ -4,17 +4,20 @@
     ViewData["Title"] = "Esports Teams";
     var isOrganizer = User.IsOrganizer();
     var isCaptain = User.IsCaptain();
+    var isWorker = User.IsWorker();
     int? myTeamId = ViewBag.MyTeamId as int?;
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
     <div>
-        <h1 class="h3 fw-bold mb-0">Esports Teams &amp; Rosters</h1>
-        <small class="text-secondary">Module 2 — Organize squads, team tags, captains, coaches, and rosters.</small>
+        <h1 class="h3 fw-bold mb-0">Esports Teams &amp; Registration Approval</h1>
+        <small class="text-secondary">Teams register first, then KOSISWA Admin approves them for tournament entry &amp; match arrangement.</small>
     </div>
-    @if (isOrganizer)
+    @if (!isWorker)
     {
-        <a asp-action="Create" class="btn btn-info text-dark fw-semibold"><i class="bi bi-plus-lg me-1"></i>Create Team</a>
+        <a asp-action="Create" class="btn btn-info text-dark fw-semibold">
+            <i class="bi bi-plus-lg me-1"></i>@(isOrganizer ? "Create Team" : "Register Team")
+        </a>
     }
 </div>
 
@@ -39,7 +42,9 @@
                 <div>
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="badge text-bg-info text-dark fw-bold px-3 py-2">@team.Tag</span>
-                        <span class="small text-secondary">@team.GameTitle</span>
+                        <span class="badge @(team.ApprovalStatus == ApprovalStatus.Approved ? "text-bg-success" : team.ApprovalStatus == ApprovalStatus.Rejected ? "text-bg-danger" : "text-bg-warning")">
+                            @team.ApprovalStatus
+                        </span>
                     </div>
                     <h2 class="h5 fw-bold mb-1">
                         @team.Name
@@ -49,6 +54,7 @@
                         }
                     </h2>
                     <div class="small text-secondary mb-3">
+                        Game: <span class="text-light">@team.GameTitle</span><br />
                         Captain: <span class="text-light">@team.CaptainName</span><br />
                         Coach: <span class="text-light">@(string.IsNullOrWhiteSpace(team.CoachName) ? "N/A" : team.CoachName)</span>
                     </div>
@@ -56,10 +62,25 @@
                         <i class="bi bi-people me-1 text-info"></i><strong>@team.Players.Count</strong> Roster Member(s)
                     </div>
                 </div>
-                <div class="d-flex gap-2">
+                <div class="d-flex flex-wrap gap-2">
                     <a asp-action="Details" asp-route-id="@team.Id" class="btn btn-sm btn-outline-light flex-grow-1">
                         @(canManageThisTeam ? "Manage Roster" : "View Roster")
                     </a>
+                    @if (isOrganizer && team.ApprovalStatus == ApprovalStatus.Pending)
+                    {
+                        <form asp-action="Approve" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@team.Id" />
+                            <input type="hidden" name="status" value="@ApprovalStatus.Approved" />
+                            <button type="submit" class="btn btn-sm btn-outline-success">Approve</button>
+                        </form>
+                        <form asp-action="Approve" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@team.Id" />
+                            <input type="hidden" name="status" value="@ApprovalStatus.Rejected" />
+                            <button type="submit" class="btn btn-sm btn-outline-warning">Reject</button>
+                        </form>
+                    }
                     @if (canManageThisTeam)
                     {
                         <a asp-action="Edit" asp-route-id="@team.Id" class="btn btn-sm btn-outline-info">Edit</a>

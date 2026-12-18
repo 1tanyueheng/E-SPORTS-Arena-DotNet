@@ -72,12 +72,16 @@ public class Team
     [Display(Name = "Coach Name")]
     public string? CoachName { get; set; }
 
+    [Display(Name = "Approval Status")]
+    public ApprovalStatus ApprovalStatus { get; set; } = ApprovalStatus.Approved;
+
     [Display(Name = "Created Date")]
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public ICollection<Player> Players { get; set; } = new List<Player>();
     public ICollection<Match> HomeMatches { get; set; } = new List<Match>();
     public ICollection<Match> AwayMatches { get; set; } = new List<Match>();
+    public ICollection<TournamentRegistration> TournamentRegistrations { get; set; } = new List<TournamentRegistration>();
 }
 
 public class Tournament
@@ -115,6 +119,24 @@ public class Tournament
     public TournamentStatus Status { get; set; } = TournamentStatus.Upcoming;
 
     public ICollection<Match> Matches { get; set; } = new List<Match>();
+    public ICollection<TournamentRegistration> Registrations { get; set; } = new List<TournamentRegistration>();
+}
+
+public class TournamentRegistration
+{
+    public int Id { get; set; }
+
+    public int TournamentId { get; set; }
+    public Tournament? Tournament { get; set; }
+
+    public int TeamId { get; set; }
+    public Team? Team { get; set; }
+
+    public DateTime RegisteredAt { get; set; } = DateTime.Now;
+    public ApprovalStatus Status { get; set; } = ApprovalStatus.Pending;
+
+    [StringLength(150)]
+    public string? Notes { get; set; }
 }
 
 public class Match

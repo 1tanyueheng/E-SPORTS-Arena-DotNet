@@ -37,7 +37,7 @@ EsportsArena.sln
 2. **5.2 Stations & Games Management** (`StationsController`, `GamesController`, `MaintenanceController` / `RoomOpsPage`): PS4 (`PS4-01`, `PS4-02`), PS5 & PC Station CRUD; Supported Games CRUD (*EA FC 26, Tekken 8, eFootball, Valorant, MLBB*); Maintenance ticket logging & auto-status toggling.
 3. **5.3 Workers & Availability Management** (`WorkersController` / `RoomOpsPage`): Worker roster, Availability Shift Submission (`Pending`), Organizer Schedule Approval (`Approved`/`Rejected`), and Confirmed Booking Slots supervision list.
 4. **5.4 Players & Announcements Management** (`PlayersController`, `AnnouncementsController`, `AccountController` / `PlayersPage`, `AnnouncementsPage`): Player CRUD, KOSISWA Notice Board (*Esports Open Day — Ruang Cerita, Kolej Kediaman Perwira, 8:00pm - 11:45pm*), and 4-Role Authentication & RBAC.
-5. **5.5 Teams, Tournaments & Gear (Value-Added Modules)** (`TeamsController`, `TournamentsController`, `MatchesController`, `GearController`, `LoansController`): Captain Roster Management, Auto-Calculated Standings Leaderboard, and Gear Inventory/Loan stock tracking.
+5. **5.5 Teams, Tournaments & Gear (Value-Added Modules)** (`TeamsController`, `TournamentsController`, `MatchesController`, `GearController`, `LoansController`): **Team Registration & Admin Approval**, **Tournament Entry Approval & Auto-Arrange Matches**, Captain Roster Management, Auto-Calculated Standings Leaderboard, and Gear Inventory/Loan stock tracking.
 
 ---
 

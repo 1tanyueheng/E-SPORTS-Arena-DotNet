@@ -1,3 +1,4 @@
+using EsportsArena.Shared;
 using EsportsArena.Web.Data;
 using EsportsArena.Web.Models;
 using EsportsArena.Web.Services;
@@ -38,7 +39,7 @@ public class TeamsController : Controller
         var currentPlayer = await _db.Players.AsNoTracking().FirstOrDefaultAsync(p => p.Id == User.GetPlayerId());
         ViewBag.MyTeamId = currentPlayer?.TeamId;
         ViewBag.Search = search;
-        return View(await query.OrderBy(t => t.Name).ToListAsync());
+        return View(await query.OrderBy(t => t.ApprovalStatus).ThenBy(t => t.Name).ToListAsync());
     }
 
     public async Task<IActionResult> Details(int? id)
@@ -68,7 +69,7 @@ public class TeamsController : Controller
         return View(team);
     }
 
-    [Authorize(Roles = "Organizer")]
+    [Authorize(Roles = "Organizer,Captain,Player")]
     public IActionResult Create()
     {
         return View(new Team());
@@ -76,7 +77,7 @@ public class TeamsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = "Organizer")]
+    [Authorize(Roles = "Organizer,Captain,Player")]
     public async Task<IActionResult> Create(Team team)
     {
         team.Tag = team.Tag.Trim().ToUpperInvariant();
@@ -85,15 +86,50 @@ public class TeamsController : Controller
             ModelState.AddModelError(nameof(Team.Tag), "Team tag must be unique.");
         }
 
+        var currentPlayer = await _db.Players.FindAsync(User.GetPlayerId());
+        if (!User.IsOrganizer() && currentPlayer != null && string.IsNullOrWhiteSpace(team.CaptainName))
+        {
+            team.CaptainName = currentPlayer.FullName;
+        }
+
         if (ModelState.IsValid)
         {
             team.CreatedAt = DateTime.UtcNow;
+            team.ApprovalStatus = User.IsOrganizer() ? ApprovalStatus.Approved : ApprovalStatus.Pending;
+
             _db.Teams.Add(team);
             await _db.SaveChangesAsync();
-            TempData["Success"] = $"Team '[{team.Tag}] {team.Name}' created.";
+
+            if (!User.IsOrganizer() && currentPlayer != null && currentPlayer.TeamId == null)
+            {
+                currentPlayer.TeamId = team.Id;
+                if (currentPlayer.Role == UserRole.Player)
+                {
+                    currentPlayer.Role = UserRole.Captain;
+                }
+                await _db.SaveChangesAsync();
+            }
+
+            TempData["Success"] = team.ApprovalStatus == ApprovalStatus.Approved
+                ? $"Team '[{team.Tag}] {team.Name}' created and approved."
+                : $"Team '[{team.Tag}] {team.Name}' registered! Waiting for KOSISWA Admin approval.";
             return RedirectToAction(nameof(Index));
         }
         return View(team);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Organizer")]
+    public async Task<IActionResult> Approve(int id, ApprovalStatus status)
+    {
+        var team = await _db.Teams.FindAsync(id);
+        if (team == null) return NotFound();
+
+        team.ApprovalStatus = status;
+        await _db.SaveChangesAsync();
+        TempData["Success"] = $"Team '[{team.Tag}] {team.Name}' marked as {status}.";
+        return RedirectToAction(nameof(Index));
     }
 
     [Authorize(Roles = "Organizer,Captain")]
@@ -115,8 +151,10 @@ public class TeamsController : Controller
         if (id != team.Id) return NotFound();
         if (!await CanManageTeamAsync(id)) return Forbid();
 
-        team.Tag = team.Tag.Trim().ToUpperInvariant();
+        var existing = await _db.Teams.FindAsync(id);
+        if (existing == null) return NotFound();
 
+        team.Tag = team.Tag.Trim().ToUpperInvariant();
         if (await _db.Teams.AnyAsync(t => t.Tag == team.Tag && t.Id != id))
         {
             ModelState.AddModelError(nameof(Team.Tag), "Another team already uses this tag.");
@@ -124,9 +162,14 @@ public class TeamsController : Controller
 
         if (ModelState.IsValid)
         {
-            _db.Update(team);
+            existing.Name = team.Name;
+            existing.Tag = team.Tag;
+            existing.GameTitle = team.GameTitle;
+            existing.CaptainName = team.CaptainName;
+            existing.CoachName = team.CoachName;
+
             await _db.SaveChangesAsync();
-            TempData["Success"] = $"Team '{team.Name}' updated.";
+            TempData["Success"] = $"Team '{existing.Name}' updated.";
             return RedirectToAction(nameof(Details), new { id });
         }
         return View(team);

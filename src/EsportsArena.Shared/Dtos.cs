@@ -51,7 +51,21 @@ public class TeamDto
     public string? CoachName { get; set; }
 
     public int MemberCount { get; set; }
+    public ApprovalStatus ApprovalStatus { get; set; } = ApprovalStatus.Approved;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
+public class TournamentRegistrationDto
+{
+    public int Id { get; set; }
+    public int TournamentId { get; set; }
+    public int TeamId { get; set; }
+    public string TeamName { get; set; } = string.Empty;
+    public string TeamTag { get; set; } = string.Empty;
+    public string CaptainName { get; set; } = string.Empty;
+    public DateTime RegisteredAt { get; set; }
+    public ApprovalStatus Status { get; set; }
+    public string? Notes { get; set; }
 }
 
 public class TournamentDto

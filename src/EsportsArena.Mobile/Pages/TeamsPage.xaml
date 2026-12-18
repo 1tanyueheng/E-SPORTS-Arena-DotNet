@@ -50,14 +50,15 @@
                                     <Label.FormattedText>
                                         <FormattedString>
                                             <Span Text="{Binding GameTitle}" TextColor="#f59e0b" />
-                                            <Span Text=" • Captain: " />
-                                            <Span Text="{Binding CaptainName}" />
+                                            <Span Text=" • " />
+                                            <Span Text="{Binding ApprovalStatus}" TextColor="#10b981" FontAttributes="Bold" />
                                             <Span Text=" • Members: " />
                                             <Span Text="{Binding MemberCount}" TextColor="#00d4ff" />
                                         </FormattedString>
                                     </Label.FormattedText>
                                 </Label>
                                 <HorizontalStackLayout Spacing="6">
+                                    <Button Text="Approve" Clicked="OnApproveTeamClicked" CommandParameter="{Binding .}" BackgroundColor="#064e3b" TextColor="#34d399" Padding="10,6" />
                                     <Button Text="Roster" Clicked="OnRosterClicked" CommandParameter="{Binding .}" BackgroundColor="#1e293b" TextColor="#fbbf24" Padding="10,6" />
                                     <Button Text="Edit" Clicked="OnEditItemClicked" CommandParameter="{Binding .}" BackgroundColor="#1e293b" TextColor="#00d4ff" Padding="10,6" />
                                     <Button Text="Del" Clicked="OnDeleteItemClicked" CommandParameter="{Binding .}" BackgroundColor="#3f1d2b" TextColor="#fb7185" Padding="10,6" />

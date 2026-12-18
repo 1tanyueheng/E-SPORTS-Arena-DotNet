@@ -48,16 +48,51 @@
                                         </FormattedString>
                                     </Label.FormattedText>
                                 </Label>
-                                <HorizontalStackLayout Spacing="8">
-                                    <Button Text="Standings" Clicked="OnViewStandingsClicked" CommandParameter="{Binding .}" BackgroundColor="#1e293b" TextColor="#fbbf24" Padding="10,6" />
+                                <HorizontalStackLayout Spacing="6">
+                                    <Button Text="Teams &amp; Arrange" Clicked="OnViewStandingsClicked" CommandParameter="{Binding .}" BackgroundColor="#1e293b" TextColor="#fbbf24" Padding="10,6" />
                                     <Button Text="Edit" Clicked="OnEditItemClicked" CommandParameter="{Binding .}" BackgroundColor="#1e293b" TextColor="#00d4ff" Padding="10,6" />
-                                    <Button Text="Delete" Clicked="OnDeleteItemClicked" CommandParameter="{Binding .}" BackgroundColor="#3f1d2b" TextColor="#fb7185" Padding="10,6" />
+                                    <Button Text="Del" Clicked="OnDeleteItemClicked" CommandParameter="{Binding .}" BackgroundColor="#3f1d2b" TextColor="#fb7185" Padding="10,6" />
                                 </HorizontalStackLayout>
                             </VerticalStackLayout>
                         </Border>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
+
+            <!-- TEAM REGISTRATIONS & MATCH ARRANGEMENT -->
+            <Border x:Name="RegPanel" IsVisible="False" BackgroundColor="#131a2f" Stroke="#00d4ff" StrokeShape="RoundRectangle 12" Padding="12">
+                <VerticalStackLayout Spacing="8">
+                    <Label x:Name="RegHeader" Text="REGISTERED TEAMS" FontSize="13" FontAttributes="Bold" TextColor="#00d4ff" />
+                    <HorizontalStackLayout Spacing="8">
+                        <Button x:Name="RegisterMyTeamBtn" IsVisible="False" Text="Register My Team" Clicked="OnRegisterMyTeamClicked" BackgroundColor="#00d4ff" TextColor="#0b1020" FontAttributes="Bold" Padding="12,6" />
+                        <Button x:Name="ArrangeMatchesBtn" IsVisible="False" Text="Auto-Arrange Matches" Clicked="OnArrangeMatchesClicked" BackgroundColor="#f59e0b" TextColor="#0b1020" FontAttributes="Bold" Padding="12,6" />
+                    </HorizontalStackLayout>
+                    <CollectionView x:Name="RegistrationsList" SelectionMode="None">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border BackgroundColor="#19223c" Stroke="#334155" StrokeShape="RoundRectangle 8" Padding="10" Margin="0,0,0,6">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                        <VerticalStackLayout>
+                                            <Label FontAttributes="Bold" TextColor="White">
+                                                <Label.FormattedText>
+                                                    <FormattedString>
+                                                        <Span Text="[" TextColor="#00d4ff" />
+                                                        <Span Text="{Binding TeamTag}" TextColor="#00d4ff" />
+                                                        <Span Text="] " TextColor="#00d4ff" />
+                                                        <Span Text="{Binding TeamName}" />
+                                                    </FormattedString>
+                                                </Label.FormattedText>
+                                            </Label>
+                                            <Label Text="{Binding Status}" FontSize="12" TextColor="#fbbf24" />
+                                        </VerticalStackLayout>
+                                        <Button Grid.Column="1" Text="Approve" Clicked="OnApproveRegClicked" CommandParameter="{Binding .}" BackgroundColor="#064e3b" TextColor="#34d399" Padding="10,4" VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
 
             <Label x:Name="StandingsHeader" Text="LIVE LEADERBOARD STANDINGS" FontSize="13" FontAttributes="Bold" TextColor="#fbbf24" Margin="0,6,0,0" />
             <CollectionView x:Name="StandingsList" SelectionMode="None">

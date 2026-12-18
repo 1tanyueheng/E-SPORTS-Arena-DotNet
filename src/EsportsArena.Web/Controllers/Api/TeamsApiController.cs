@@ -32,7 +32,7 @@ public class TeamsApiController : ControllerBase
     {
         var items = await _db.Teams
             .Include(t => t.Players)
-            .OrderBy(t => t.Name)
+            .OrderBy(t => t.ApprovalStatus).ThenBy(t => t.Name)
             .Select(t => new TeamDto
             {
                 Id = t.Id,
@@ -42,6 +42,7 @@ public class TeamsApiController : ControllerBase
                 CaptainName = t.CaptainName,
                 CoachName = t.CoachName,
                 MemberCount = t.Players.Count,
+                ApprovalStatus = t.ApprovalStatus,
                 CreatedAt = t.CreatedAt
             }).ToListAsync();
         return Ok(items);
@@ -133,20 +134,55 @@ public class TeamsApiController : ControllerBase
         if (await _db.Teams.AnyAsync(t => t.Tag == tag))
             return BadRequest("Team tag must be unique.");
 
+        bool isOrganizer = true;
+        Player? caller = null;
+        if (Request.Headers.TryGetValue("X-Arena-PlayerId", out var pidStr) && int.TryParse(pidStr, out var callerId))
+        {
+            caller = await _db.Players.FindAsync(callerId);
+            isOrganizer = caller?.Role == UserRole.Organizer;
+        }
+
         var entity = new Team
         {
             Name = dto.Name,
             Tag = tag,
             GameTitle = dto.GameTitle,
-            CaptainName = dto.CaptainName,
+            CaptainName = string.IsNullOrWhiteSpace(dto.CaptainName) && caller != null ? caller.FullName : dto.CaptainName,
             CoachName = dto.CoachName,
+            ApprovalStatus = isOrganizer ? ApprovalStatus.Approved : ApprovalStatus.Pending,
             CreatedAt = DateTime.UtcNow
         };
         _db.Teams.Add(entity);
         await _db.SaveChangesAsync();
+
+        if (!isOrganizer && caller != null && caller.TeamId == null)
+        {
+            caller.TeamId = entity.Id;
+            if (caller.Role == UserRole.Player) caller.Role = UserRole.Captain;
+            await _db.SaveChangesAsync();
+        }
+
         dto.Id = entity.Id;
         dto.Tag = tag;
+        dto.ApprovalStatus = entity.ApprovalStatus;
         return CreatedAtAction(nameof(GetAll), new { id = entity.Id }, dto);
+    }
+
+    [HttpPost("{id:int}/approve")]
+    public async Task<IActionResult> Approve(int id, [FromQuery] ApprovalStatus status = ApprovalStatus.Approved)
+    {
+        if (Request.Headers.TryGetValue("X-Arena-PlayerId", out var pidStr) && int.TryParse(pidStr, out var callerId))
+        {
+            var caller = await _db.Players.AsNoTracking().FirstOrDefaultAsync(p => p.Id == callerId);
+            if (caller?.Role != UserRole.Organizer)
+                return StatusCode(403, "Only KOSISWA Admin / Organizer can approve teams.");
+        }
+
+        var entity = await _db.Teams.FindAsync(id);
+        if (entity == null) return NotFound();
+        entity.ApprovalStatus = status;
+        await _db.SaveChangesAsync();
+        return NoContent();
     }
 
     [HttpPut("{id:int}")]

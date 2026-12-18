@@ -21,7 +21,8 @@ public partial class TeamsPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        AddBtn.IsVisible = _session.IsOrganizer;
+        AddBtn.IsVisible = !_session.IsWorker;
+        AddBtn.Text = _session.IsOrganizer ? "+ Add Team" : "+ Register Team";
         await LoadAsync();
     }
 
@@ -98,6 +99,25 @@ public partial class TeamsPage : ContentPage
         }
 
         EditorCard.IsVisible = false;
+        await LoadAsync();
+    }
+
+    private async void OnApproveTeamClicked(object? sender, EventArgs e)
+    {
+        if (!_session.IsOrganizer)
+        {
+            await DisplayAlertAsync("Role Restriction", "Only KOSISWA Admin / Organizer can approve registered teams.", "OK");
+            return;
+        }
+        if ((sender as Button)?.CommandParameter is not TeamDto t) return;
+
+        var (ok, err) = await _api.ApproveTeamAsync(t.Id, ApprovalStatus.Approved);
+        if (!ok)
+        {
+            await DisplayAlertAsync("Error", err ?? "Approval failed.", "OK");
+            return;
+        }
+        await DisplayAlertAsync("Approved", $"[{t.Tag}] {t.Name} is now Approved!", "OK");
         await LoadAsync();
     }
 

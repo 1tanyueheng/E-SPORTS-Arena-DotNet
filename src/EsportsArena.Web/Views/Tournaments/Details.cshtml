@@ -4,6 +4,10 @@
     ViewData["Title"] = "Tournament Standings & Fixtures";
     var standings = ViewBag.Standings as List<StandingRowDto> ?? new List<StandingRowDto>();
     var isOrganizer = User.IsOrganizer();
+    var isCaptain = User.IsCaptain();
+    var myTeam = ViewBag.MyTeam as Team;
+    var myReg = ViewBag.MyRegistration as TournamentRegistration;
+    var availableTeams = ViewBag.AvailableTeams as List<Team> ?? new List<Team>();
 }
 
 <div class="arena-card p-4 mb-4">
@@ -15,13 +19,126 @@
                 @Model.StartDate.ToString("dd MMM yyyy") &ndash; @Model.EndDate.ToString("dd MMM yyyy") &bull; Prize Pool: RM @Model.PrizePool.ToString("N2")
             </div>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
             @if (isOrganizer)
             {
+                <form asp-action="AutoArrangeMatches" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="tournamentId" value="@Model.Id" />
+                    <button type="submit" class="btn btn-warning text-dark fw-semibold"><i class="bi bi-diagram-3-fill me-1"></i>Auto-Arrange Matches</button>
+                </form>
                 <a asp-controller="Matches" asp-action="Create" asp-route-tournamentId="@Model.Id" class="btn btn-info text-dark fw-semibold">+ Add Match</a>
             }
             <a asp-action="ExportScheduleCsv" asp-route-id="@Model.Id" class="btn btn-outline-success">Export CSV</a>
             <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+        </div>
+    </div>
+
+    <!-- TEAM REGISTRATION & ORGANIZER APPROVAL SECTION -->
+    <div class="p-3 border border-info-subtle rounded-3 mb-4 bg-dark bg-opacity-25">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h2 class="h5 fw-bold text-info mb-0"><i class="bi bi-clipboard-check-fill me-2"></i>Registered Teams &amp; Organizer Approval (@Model.Registrations.Count(r => r.Status == ApprovalStatus.Approved)/@Model.MaxTeams Approved)</h2>
+                <small class="text-secondary">Step 1: Captain registers team &rarr; Step 2: Organizer approves &rarr; Step 3: Organizer arranges match fixtures.</small>
+            </div>
+            @if (isCaptain && myTeam != null && myReg == null)
+            {
+                <form asp-action="RegisterTeam" method="post" class="d-flex gap-2">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="tournamentId" value="@Model.Id" />
+                    <input type="text" name="notes" class="form-control form-control-sm" placeholder="Optional team note..." />
+                    <button type="submit" class="btn btn-sm btn-info text-dark fw-semibold text-nowrap">Register [@myTeam.Tag] @myTeam.Name</button>
+                </form>
+            }
+            else if (isCaptain && myReg != null)
+            {
+                <span class="badge @(myReg.Status == ApprovalStatus.Approved ? "text-bg-success" : myReg.Status == ApprovalStatus.Rejected ? "text-bg-danger" : "text-bg-warning") p-2">
+                    Your Team (@myTeam?.Tag): @myReg.Status
+                </span>
+            }
+        </div>
+
+        @if (isOrganizer && availableTeams.Any())
+        {
+            <form asp-action="RegisterTeam" method="post" class="row g-2 align-items-end mb-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="tournamentId" value="@Model.Id" />
+                <div class="col-md-5">
+                    <select name="teamId" class="form-select form-select-sm">
+                        @foreach (var t in availableTeams)
+                        {
+                            <option value="@t.Id">[@t.Tag] @t.Name (@t.GameTitle)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <input type="text" name="notes" class="form-control form-control-sm" placeholder="Organizer note (optional)" />
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-sm btn-outline-info w-100">+ Add Team Entry</button>
+                </div>
+            </form>
+        }
+
+        <div class="table-responsive">
+            <table class="table table-arena table-sm align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Team</th>
+                        <th>Captain</th>
+                        <th>Registered At</th>
+                        <th>Notes</th>
+                        <th>Status</th>
+                        @if (isOrganizer)
+                        {
+                            <th class="text-end">Approval</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Registrations.OrderBy(x => x.Status).ThenBy(x => x.RegisteredAt))
+                    {
+                        <tr>
+                            <td><span class="badge text-bg-secondary me-1">@r.Team?.Tag</span><strong>@r.Team?.Name</strong></td>
+                            <td class="small">@r.Team?.CaptainName</td>
+                            <td class="small text-secondary">@r.RegisteredAt.ToString("dd MMM HH:mm")</td>
+                            <td class="small text-secondary">@r.Notes</td>
+                            <td>
+                                <span class="badge @(r.Status == ApprovalStatus.Approved ? "text-bg-success" : r.Status == ApprovalStatus.Rejected ? "text-bg-danger" : "text-bg-warning")">
+                                    @r.Status
+                                </span>
+                            </td>
+                            @if (isOrganizer)
+                            {
+                                <td class="text-end text-nowrap">
+                                    @if (r.Status != ApprovalStatus.Approved)
+                                    {
+                                        <form asp-action="ApproveRegistration" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <input type="hidden" name="status" value="@ApprovalStatus.Approved" />
+                                            <button type="submit" class="btn btn-sm btn-outline-success">Approve</button>
+                                        </form>
+                                    }
+                                    @if (r.Status != ApprovalStatus.Rejected)
+                                    {
+                                        <form asp-action="ApproveRegistration" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <input type="hidden" name="status" value="@ApprovalStatus.Rejected" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                                        </form>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                    @if (!Model.Registrations.Any())
+                    {
+                        <tr><td colspan="@(isOrganizer ? 6 : 5)" class="text-center text-secondary py-2">No teams registered yet.</td></tr>
+                    }
+                </tbody>
+            </table>
         </div>
     </div>
 
