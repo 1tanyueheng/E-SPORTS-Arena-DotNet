@@ -12,8 +12,8 @@
 
             <Border BackgroundColor="#131a2f" Stroke="#00d4ff" StrokeThickness="1" StrokeShape="RoundRectangle 16" Padding="18">
                 <VerticalStackLayout Spacing="6">
-                    <Label Text="E-S.P.O.R.T.S ARENA" FontSize="24" FontAttributes="Bold" TextColor="#00d4ff" HorizontalOptions="Center" />
-                    <Label Text="Group 7 • UTHM BIE33103 Mobile Portal" FontSize="12" TextColor="#94a3b8" HorizontalOptions="Center" />
+                    <Label Text="KOSISWA E-SPORT ROOM" FontSize="22" FontAttributes="Bold" TextColor="#00d4ff" HorizontalOptions="Center" />
+                    <Label Text="Booking &amp; Arena Management • Group 7 UTHM" FontSize="12" TextColor="#94a3b8" HorizontalOptions="Center" />
                 </VerticalStackLayout>
             </Border>
 
@@ -37,9 +37,10 @@
             <Label Text="QUICK DEMO ROLE LOGIN" FontSize="12" FontAttributes="Bold" TextColor="#94a3b8" Margin="0,4,0,0" />
 
             <VerticalStackLayout Spacing="8">
-                <Button Text="Demo: Organizer (Admin_Lynx) — Full CRUD" Clicked="OnDemoOrganizerClicked" BackgroundColor="#19223c" BorderColor="#00d4ff" BorderWidth="1" TextColor="#00d4ff" HeightRequest="48" />
-                <Button Text="Demo: Team Captain (VGD_Kuro) — Team &amp; Scrims" Clicked="OnDemoCaptainClicked" BackgroundColor="#19223c" BorderColor="#f59e0b" BorderWidth="1" TextColor="#fbbf24" HeightRequest="48" />
-                <Button Text="Demo: Player (VGD_ShroudMY) — Bookings &amp; Pass" Clicked="OnDemoPlayerClicked" BackgroundColor="#19223c" BorderColor="#10b981" BorderWidth="1" TextColor="#34d399" HeightRequest="48" />
+                <Button Text="Demo: KOSISWA Admin / Organizer — Full CRUD" Clicked="OnDemoOrganizerClicked" BackgroundColor="#19223c" BorderColor="#00d4ff" BorderWidth="1" TextColor="#00d4ff" HeightRequest="46" />
+                <Button Text="Demo: KOSISWA Worker — Shifts &amp; Maintenance" Clicked="OnDemoWorkerClicked" BackgroundColor="#19223c" BorderColor="#3b82f6" BorderWidth="1" TextColor="#60a5fa" HeightRequest="46" />
+                <Button Text="Demo: Team Captain (VGD_Kuro) — Team &amp; Scrims" Clicked="OnDemoCaptainClicked" BackgroundColor="#19223c" BorderColor="#f59e0b" BorderWidth="1" TextColor="#fbbf24" HeightRequest="46" />
+                <Button Text="Demo: Player (VGD_ShroudMY) — Bookings &amp; Pass" Clicked="OnDemoPlayerClicked" BackgroundColor="#19223c" BorderColor="#10b981" BorderWidth="1" TextColor="#34d399" HeightRequest="46" />
             </VerticalStackLayout>
 
         </VerticalStackLayout>

@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - E-S.P.O.R.T.S Arena (Group 7)</title>
+    <title>@ViewData["Title"] - KOSISWA E-Sport Room Booking System (Group 7)</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -15,13 +15,14 @@
         var userRole = User.FindFirstValue(ClaimTypes.Role) ?? "Guest";
         var isOrganizer = User.IsInRole("Organizer");
         var isCaptain = User.IsInRole("Captain");
+        var isWorker = User.IsInRole("Worker");
     }
     <header>
         <nav class="navbar navbar-expand-lg navbar-dark arena-navbar border-bottom border-secondary-subtle sticky-top">
             <div class="container-fluid px-4">
                 <a class="navbar-brand fw-bold d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
                     <span class="arena-badge-icon"><i class="bi bi-controller"></i></span>
-                    <span>E-S.P.O.R.T.S <span class="text-info">Arena</span></span>
+                    <span>KOSISWA <span class="text-info">E-Sport</span></span>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
                     <span class="navbar-toggler-icon"></span>
@@ -32,39 +33,42 @@
                         <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Home" asp-action="Index">
-                                    <i class="bi bi-speedometer2 me-1"></i>@(isOrganizer ? "Dashboard" : isCaptain ? "Captain Portal" : "Player Portal")
+                                    <i class="bi bi-speedometer2 me-1"></i>@(isOrganizer ? "Dashboard" : isWorker ? "Worker Portal" : isCaptain ? "Captain Portal" : "Player Portal")
                                 </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Players" asp-action="Index"><i class="bi bi-person-badge me-1"></i>Players</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Teams" asp-action="Index"><i class="bi bi-people-fill me-1"></i>Teams</a>
                             </li>
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                                    <i class="bi bi-trophy-fill me-1"></i>Competitions
+                                    <i class="bi bi-pc-display me-1"></i>Room &amp; Bookings
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-dark">
+                                    <li><a class="dropdown-item" asp-controller="Bookings" asp-action="Index">Station Bookings &amp; QR Pass</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Stations" asp-action="Index">PS4 / Gaming Stations</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Games" asp-action="Index">Supported Games</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Maintenance" asp-action="Index">Maintenance Logs</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Workers" asp-action="Index"><i class="bi bi-person-workspace me-1"></i>Workers &amp; Shifts</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                    <i class="bi bi-people-fill me-1"></i>Players &amp; Notices
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-dark">
+                                    <li><a class="dropdown-item" asp-controller="Players" asp-action="Index">Players &amp; Profiles</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Announcements" asp-action="Index">Announcements</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Teams" asp-action="Index">Teams &amp; Rosters</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                    <i class="bi bi-trophy-fill me-1"></i>Competitions &amp; Gear
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-dark">
                                     <li><a class="dropdown-item" asp-controller="Tournaments" asp-action="Index">Tournaments &amp; Standings</a></li>
                                     <li><a class="dropdown-item" asp-controller="Matches" asp-action="Index">Match Fixtures &amp; Scores</a></li>
-                                </ul>
-                            </li>
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                                    <i class="bi bi-pc-display me-1"></i>Gaming Arena
-                                </a>
-                                <ul class="dropdown-menu dropdown-menu-dark">
-                                    <li><a class="dropdown-item" asp-controller="Stations" asp-action="Index">Gaming Stations</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Bookings" asp-action="Index">Scrim Bookings &amp; QR Pass</a></li>
-                                </ul>
-                            </li>
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                                    <i class="bi bi-headset me-1"></i>Esports Gear
-                                </a>
-                                <ul class="dropdown-menu dropdown-menu-dark">
-                                    <li><a class="dropdown-item" asp-controller="Gear" asp-action="Index">Gear Inventory</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="Gear" asp-action="Index">Esports Gear Inventory</a></li>
                                     <li><a class="dropdown-item" asp-controller="Loans" asp-action="Index">Gear Loans &amp; Returns</a></li>
                                 </ul>
                             </li>
@@ -77,8 +81,8 @@
                     <div class="d-flex align-items-center gap-2">
                         @if (isAuth)
                         {
-                            <span class="badge rounded-pill @(isOrganizer ? "text-bg-info text-dark" : isCaptain ? "text-bg-warning" : "text-bg-success")">
-                                @User.Identity?.Name • @userRole
+                            <span class="badge rounded-pill @(isOrganizer ? "text-bg-info text-dark" : isWorker ? "text-bg-primary" : isCaptain ? "text-bg-warning" : "text-bg-success")">
+                                @User.Identity?.Name • @(isOrganizer ? "KOSISWA Admin" : userRole)
                             </span>
                             <a class="btn btn-sm btn-outline-info" asp-controller="Account" asp-action="Login">Switch Role</a>
                             <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
@@ -120,7 +124,7 @@
 
     <footer class="border-top border-secondary-subtle text-secondary py-3 mt-5">
         <div class="container-fluid px-4 d-flex flex-wrap justify-content-between small">
-            <span>&copy; 2026 E-S.P.O.R.T.S Arena — UTHM FSKTM Group 7 (BIE33103 .NET Programming)</span>
+            <span>&copy; 2026 KOSISWA E-Sport Room Booking System — UTHM FSKTM Group 7 (BIE33103 .NET Programming)</span>
             <span>ASP.NET Core MVC (.NET 10) • SQL Server Express • SDG 9 Digital Infrastructure</span>
         </div>
     </footer>

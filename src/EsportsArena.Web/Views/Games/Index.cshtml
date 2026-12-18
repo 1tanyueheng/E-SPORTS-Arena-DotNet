@@ -1,0 +1,56 @@
+@using EsportsArena.Web.Services
+@model IEnumerable<Game>
+@{
+    ViewData["Title"] = "Games Catalog";
+    var isOrganizer = User.IsOrganizer();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-0">Games Catalog (PS4 / PS5 / PC / Mobile)</h1>
+        <small class="text-secondary">Supported games available for KOSISWA E-Sport Room bookings and tournaments.</small>
+    </div>
+    @if (isOrganizer)
+    {
+        <a asp-action="Create" class="btn btn-info text-dark fw-semibold">+ Add Game</a>
+    }
+</div>
+
+<div class="arena-card p-3">
+    <div class="table-responsive">
+        <table class="table table-arena table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Game Title</th>
+                    <th>Genre</th>
+                    <th>Platform</th>
+                    <th class="text-center">Max Players/Station</th>
+                    <th>Status</th>
+                    @if (isOrganizer)
+                    {
+                        <th class="text-end">Actions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var g in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-info">@g.Title</td>
+                        <td>@g.Genre</td>
+                        <td><span class="badge text-bg-secondary">@g.Platform</span></td>
+                        <td class="text-center">@g.MaxPlayersPerStation</td>
+                        <td><span class="badge @(g.IsAvailable ? "text-bg-success" : "text-bg-danger")">@(g.IsAvailable ? "Available" : "Disabled")</span></td>
+                        @if (isOrganizer)
+                        {
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Edit" asp-route-id="@g.Id" class="btn btn-sm btn-outline-info">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@g.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

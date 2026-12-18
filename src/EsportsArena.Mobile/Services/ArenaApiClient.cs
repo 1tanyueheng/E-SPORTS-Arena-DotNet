@@ -198,4 +198,65 @@ public class ArenaApiClient
         var resp = await _http.DeleteAsync($"{_baseUrl}/api/gear/{id}");
         return resp.IsSuccessStatusCode ? (true, null) : (false, await resp.Content.ReadAsStringAsync());
     }
+
+    // --- Games, Maintenance, Shifts & Announcements (KOSISWA) ---
+    public async Task<List<GameDto>> GetGamesAsync()
+        => await _http.GetFromJsonAsync<List<GameDto>>($"{_baseUrl}/api/games") ?? new();
+
+    public async Task<(bool Ok, string? Error)> CreateGameAsync(GameDto dto)
+    {
+        var resp = await _http.PostAsJsonAsync($"{_baseUrl}/api/games", dto);
+        return resp.IsSuccessStatusCode ? (true, null) : (false, await resp.Content.ReadAsStringAsync());
+    }
+
+    public async Task<(bool Ok, string? Error)> DeleteGameAsync(int id)
+    {
+        var resp = await _http.DeleteAsync($"{_baseUrl}/api/games/{id}");
+        return resp.IsSuccessStatusCode ? (true, null) : (false, await resp.Content.ReadAsStringAsync());
+    }
+
+    public async Task<List<MaintenanceLogDto>> GetMaintenanceAsync()
+        => await _http.GetFromJsonAsync<List<MaintenanceLogDto>>($"{_baseUrl}/api/maintenance") ?? new();
+
+    public async Task<(bool Ok, string? Error)> CreateMaintenanceAsync(MaintenanceLogDto dto)
+    {
+        var resp = await _http.PostAsJsonAsync($"{_baseUrl}/api/maintenance", dto);
+        return resp.IsSuccessStatusCode ? (true, null) : (false, await resp.Content.ReadAsStringAsync());
+    }
+
+    public async Task<(bool Ok, string? Error)> ResolveMaintenanceAsync(int id)
+    {
+        var resp = await _http.PostAsync($"{_baseUrl}/api/maintenance/{id}/resolve", null);
+        return resp.IsSuccessStatusCode ? (true, null) : (false, await resp.Content.ReadAsStringAsync());
+    }
+
+    public async Task<List<WorkerShiftDto>> GetShiftsAsync()
+        => await _http.GetFromJsonAsync<List<WorkerShiftDto>>($"{_baseUrl}/api/shifts") ?? new();
+
+    public async Task<(bool Ok, string? Error)> CreateShiftAsync(WorkerShiftDto dto)
+    {
+        var resp = await _http.PostAsJsonAsync($"{_baseUrl}/api/shifts", dto);
+        return resp.IsSuccessStatusCode ? (true, null) : (false, await resp.Content.ReadAsStringAsync());
+    }
+
+    public async Task<(bool Ok, string? Error)> ApproveShiftAsync(int id, ShiftApprovalStatus status)
+    {
+        var resp = await _http.PostAsync($"{_baseUrl}/api/shifts/{id}/approve?status={status}", null);
+        return resp.IsSuccessStatusCode ? (true, null) : (false, await resp.Content.ReadAsStringAsync());
+    }
+
+    public async Task<List<AnnouncementDto>> GetAnnouncementsAsync()
+        => await _http.GetFromJsonAsync<List<AnnouncementDto>>($"{_baseUrl}/api/announcements") ?? new();
+
+    public async Task<(bool Ok, string? Error)> CreateAnnouncementAsync(AnnouncementDto dto)
+    {
+        var resp = await _http.PostAsJsonAsync($"{_baseUrl}/api/announcements", dto);
+        return resp.IsSuccessStatusCode ? (true, null) : (false, await resp.Content.ReadAsStringAsync());
+    }
+
+    public async Task<(bool Ok, string? Error)> DeleteAnnouncementAsync(int id)
+    {
+        var resp = await _http.DeleteAsync($"{_baseUrl}/api/announcements/{id}");
+        return resp.IsSuccessStatusCode ? (true, null) : (false, await resp.Content.ReadAsStringAsync());
+    }
 }

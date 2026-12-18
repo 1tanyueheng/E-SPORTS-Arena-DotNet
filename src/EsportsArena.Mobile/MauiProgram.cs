@@ -26,6 +26,8 @@ public static class MauiProgram
         builder.Services.AddTransient<TournamentsPage>();
         builder.Services.AddTransient<BookingsPage>();
         builder.Services.AddTransient<GearPage>();
+        builder.Services.AddTransient<AnnouncementsPage>();
+        builder.Services.AddTransient<RoomOpsPage>();
 
 #if DEBUG
         builder.Logging.AddDebug();

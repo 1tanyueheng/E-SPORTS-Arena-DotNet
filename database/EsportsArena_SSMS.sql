@@ -1,5 +1,5 @@
 -- ============================================================================
--- E-S.P.O.R.T.S Arena (Group 7 - BIE33103 .NET Programming Sem 1 2026/2027)
+-- KOSISWA E-Sport Room Booking System (Group 7 - BIE33103 .NET Programming)
 -- Reference SQL Server Script for SQL Server Management Studio (SSMS)
 -- Note: EF Core DbInitializer also creates & seeds EsportsArenaDb automatically.
 -- ============================================================================
@@ -28,13 +28,22 @@ SELECT 'StationBookings', COUNT(*) FROM dbo.StationBookings
 UNION ALL
 SELECT 'GearItems', COUNT(*) FROM dbo.GearItems
 UNION ALL
-SELECT 'GearLoans', COUNT(*) FROM dbo.GearLoans;
+SELECT 'GearLoans', COUNT(*) FROM dbo.GearLoans
+UNION ALL
+SELECT 'Games', COUNT(*) FROM dbo.Games
+UNION ALL
+SELECT 'MaintenanceLogs', COUNT(*) FROM dbo.MaintenanceLogs
+UNION ALL
+SELECT 'WorkerShifts', COUNT(*) FROM dbo.WorkerShifts
+UNION ALL
+SELECT 'Announcements', COUNT(*) FROM dbo.Announcements;
 GO
 
 SELECT TOP 20 * FROM dbo.Players;
-SELECT TOP 20 * FROM dbo.Teams;
-SELECT TOP 20 * FROM dbo.Tournaments;
-SELECT TOP 20 * FROM dbo.Matches;
+SELECT TOP 20 * FROM dbo.GamingStations;
 SELECT TOP 20 * FROM dbo.StationBookings;
-SELECT TOP 20 * FROM dbo.GearItems;
+SELECT TOP 20 * FROM dbo.Games;
+SELECT TOP 20 * FROM dbo.MaintenanceLogs;
+SELECT TOP 20 * FROM dbo.WorkerShifts;
+SELECT TOP 20 * FROM dbo.Announcements;
 GO

@@ -17,4 +17,5 @@ public static class ClaimsPrincipalExtensions
 
     public static bool IsOrganizer(this ClaimsPrincipal user) => user.IsInRole(nameof(UserRole.Organizer));
     public static bool IsCaptain(this ClaimsPrincipal user) => user.IsInRole(nameof(UserRole.Captain));
+    public static bool IsWorker(this ClaimsPrincipal user) => user.IsInRole(nameof(UserRole.Worker));
 }

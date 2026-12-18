@@ -1,0 +1,53 @@
+@using EsportsArena.Web.Services
+@model WorkerShift
+@{
+    ViewData["Title"] = "Submit Availability";
+    var workers = ViewBag.Workers as List<Player> ?? new List<Player>();
+    var isOrganizer = User.IsOrganizer();
+}
+
+<div class="arena-card p-4 mx-auto" style="max-width: 600px;">
+    <h1 class="h4 fw-bold mb-3">Submit Worker Availability Shift</h1>
+    <form asp-action="SubmitAvailability" method="post">
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+        <div class="mb-3">
+            <label asp-for="WorkerId" class="form-label"></label>
+            @if (isOrganizer)
+            {
+                <select asp-for="WorkerId" class="form-select">
+                    @foreach (var w in workers)
+                    {
+                        <option value="@w.Id">@w.InGameName (@w.FullName)</option>
+                    }
+                </select>
+            }
+            else
+            {
+                <input type="hidden" asp-for="WorkerId" />
+                <input type="text" class="form-control" value="@User.Identity?.Name" readonly />
+            }
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label asp-for="ShiftDate" class="form-label"></label>
+                <input asp-for="ShiftDate" type="date" value="@Model.ShiftDate.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="StartTime" class="form-label"></label>
+                <input asp-for="StartTime" type="time" value="@Model.StartTime.ToString(@"hh\:mm")" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="EndTime" class="form-label"></label>
+                <input asp-for="EndTime" type="time" value="@Model.EndTime.ToString(@"hh\:mm")" class="form-control" />
+            </div>
+        </div>
+        <div class="mb-4">
+            <label asp-for="Notes" class="form-label"></label>
+            <input asp-for="Notes" class="form-control" />
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-info text-dark fw-semibold">Submit Shift</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>

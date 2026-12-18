@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EsportsArena.Mobile.Pages.AnnouncementsPage"
+             BackgroundColor="#0b1020"
+             Title="KOSISWA Announcements">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="14" RowSpacing="10">
+        <Grid ColumnDefinitions="*,Auto">
+            <Label Text="KOSISWA Notice Board" FontSize="18" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
+            <Button x:Name="AddBtn" Grid.Column="1" Text="+ Post" Clicked="OnNewClicked" BackgroundColor="#00d4ff" TextColor="#0b1020" FontAttributes="Bold" />
+        </Grid>
+
+        <Border x:Name="EditorCard" Grid.Row="1" IsVisible="False" BackgroundColor="#131a2f" Stroke="#00d4ff" StrokeShape="RoundRectangle 12" Padding="12">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Post Announcement" FontAttributes="Bold" TextColor="#00d4ff" />
+                <Entry x:Name="TitleEntry" Placeholder="Title (e.g. Esports Open Day)" TextColor="White" BackgroundColor="#19223c" />
+                <Entry x:Name="CategoryEntry" Placeholder="Category (Event / Maintenance)" Text="Event" TextColor="White" BackgroundColor="#19223c" />
+                <Editor x:Name="MessageEditor" Placeholder="Announcement message..." HeightRequest="80" TextColor="White" BackgroundColor="#19223c" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Button Text="Publish" Clicked="OnSaveClicked" BackgroundColor="#10b981" TextColor="White" FontAttributes="Bold" />
+                    <Button Grid.Column="1" Text="Cancel" Clicked="OnCancelClicked" BackgroundColor="#334155" TextColor="White" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <CollectionView x:Name="NoticesList" Grid.Row="2">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border BackgroundColor="#131a2f" Stroke="#1e293b" StrokeShape="RoundRectangle 10" Padding="12" Margin="0,0,0,8">
+                        <VerticalStackLayout Spacing="4">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="{Binding Title}" FontSize="15" FontAttributes="Bold" TextColor="#00d4ff" />
+                                <Label Grid.Column="1" Text="{Binding Category}" FontSize="11" TextColor="#fbbf24" />
+                            </Grid>
+                            <Label Text="{Binding Message}" FontSize="13" TextColor="#cbd5e1" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="{Binding PostedAt, StringFormat='{0:dd MMM yyyy HH:mm}'}" FontSize="11" TextColor="#94a3b8" VerticalOptions="Center" />
+                                <Button Grid.Column="1" Text="Delete" Clicked="OnDeleteClicked" CommandParameter="{Binding .}" BackgroundColor="#3f1d2b" TextColor="#fb7185" Padding="10,4" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

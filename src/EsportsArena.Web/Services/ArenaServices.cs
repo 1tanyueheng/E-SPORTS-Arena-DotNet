@@ -143,6 +143,22 @@ public class ArenaService
             .Select(g => new { Status = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.Status, x => x.Count);
 
+        var announcements = await _db.Announcements
+            .OrderByDescending(a => a.IsPinned)
+            .ThenByDescending(a => a.PostedAt)
+            .Take(5)
+            .Select(a => new AnnouncementDto
+            {
+                Id = a.Id,
+                Title = a.Title,
+                Message = a.Message,
+                Category = a.Category,
+                PostedAt = a.PostedAt,
+                PostedBy = a.PostedBy,
+                IsPinned = a.IsPinned
+            })
+            .ToListAsync();
+
         return new DashboardSummaryDto
         {
             TotalPlayers = playersByGame.Values.Sum(),
@@ -153,8 +169,11 @@ public class ArenaService
             ActiveBookings = bookingsByStatus.GetValueOrDefault(BookingStatus.Confirmed)
                 + bookingsByStatus.GetValueOrDefault(BookingStatus.CheckedIn),
             ActiveGearLoans = await _db.GearLoans.CountAsync(l => l.Status == LoanStatus.Active || l.Status == LoanStatus.Overdue),
+            TotalGames = await _db.Games.CountAsync(g => g.IsAvailable),
+            PendingShifts = await _db.WorkerShifts.CountAsync(w => w.ApprovalStatus == ShiftApprovalStatus.Pending),
             RecentMatches = await GetRecentMatchesAsync(),
             TopStandings = await GetTopStandingsAsync(),
+            Announcements = announcements,
             PlayersByGame = playersByGame,
             BookingsByStatus = bookingsByStatus.ToDictionary(x => x.Key.ToString(), x => x.Value)
         };

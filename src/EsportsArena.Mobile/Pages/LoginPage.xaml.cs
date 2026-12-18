@@ -24,6 +24,9 @@ public partial class LoginPage : ContentPage
     private async void OnDemoOrganizerClicked(object? sender, EventArgs e)
         => await PerformLoginAsync("meiling@uthm.edu.my", "123456");
 
+    private async void OnDemoWorkerClicked(object? sender, EventArgs e)
+        => await PerformLoginAsync("worker@uthm.edu.my", "123456");
+
     private async void OnDemoCaptainClicked(object? sender, EventArgs e)
         => await PerformLoginAsync("aiman@uthm.edu.my", "123456");
 

@@ -42,4 +42,12 @@
         <ShellContent Title="Esports Gear" ContentTemplate="{DataTemplate pages:GearPage}" Route="GearPage" />
     </FlyoutItem>
 
+    <FlyoutItem Title="Games, Maintenance &amp; Shifts">
+        <ShellContent Title="Room Operations" ContentTemplate="{DataTemplate pages:RoomOpsPage}" Route="RoomOpsPage" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="KOSISWA Announcements">
+        <ShellContent Title="Announcements" ContentTemplate="{DataTemplate pages:AnnouncementsPage}" Route="AnnouncementsPage" />
+    </FlyoutItem>
+
 </Shell>

@@ -72,12 +72,14 @@
 
             <Label x:Name="MenuHeaderLabel" Text="MODULES MENU" FontSize="13" FontAttributes="Bold" TextColor="#94a3b8" />
 
-            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="10">
                 <Button x:Name="PlayersBtn" Text="Players" Clicked="GoToPlayers" BackgroundColor="#19223c" BorderColor="#00d4ff" BorderWidth="1" TextColor="White" HeightRequest="54" />
                 <Button x:Name="TeamsBtn" Grid.Column="1" Text="Teams" Clicked="GoToTeams" BackgroundColor="#19223c" BorderColor="#7c3aed" BorderWidth="1" TextColor="White" HeightRequest="54" />
                 <Button x:Name="TournamentsBtn" Grid.Row="1" Text="Tournaments" Clicked="GoToTournaments" BackgroundColor="#19223c" BorderColor="#f59e0b" BorderWidth="1" TextColor="White" HeightRequest="54" />
                 <Button x:Name="BookingsBtn" Grid.Row="1" Grid.Column="1" Text="Station Bookings" Clicked="GoToBookings" BackgroundColor="#19223c" BorderColor="#10b981" BorderWidth="1" TextColor="White" HeightRequest="54" />
-                <Button x:Name="GearBtn" Grid.Row="2" Grid.ColumnSpan="2" Text="Esports Gear Inventory" Clicked="GoToGear" BackgroundColor="#19223c" BorderColor="#ec4899" BorderWidth="1" TextColor="White" HeightRequest="54" />
+                <Button x:Name="GearBtn" Grid.Row="2" Text="Esports Gear" Clicked="GoToGear" BackgroundColor="#19223c" BorderColor="#ec4899" BorderWidth="1" TextColor="White" HeightRequest="54" />
+                <Button x:Name="RoomOpsBtn" Grid.Row="2" Grid.Column="1" Text="Games &amp; Shifts" Clicked="GoToRoomOps" BackgroundColor="#19223c" BorderColor="#3b82f6" BorderWidth="1" TextColor="White" HeightRequest="54" />
+                <Button x:Name="NoticesBtn" Grid.Row="3" Grid.ColumnSpan="2" Text="KOSISWA Announcements" Clicked="GoToNotices" BackgroundColor="#19223c" BorderColor="#fbbf24" BorderWidth="1" TextColor="White" HeightRequest="54" />
             </Grid>
 
         </VerticalStackLayout>

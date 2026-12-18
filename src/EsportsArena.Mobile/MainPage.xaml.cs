@@ -37,13 +37,25 @@ public partial class MainPage : ContentPage
 
         if (user.Role == UserRole.Organizer)
         {
-            PortalTitleLabel.Text = "ORGANIZER COMMAND CENTER";
-            MenuHeaderLabel.Text = "ORGANIZER FULL CRUD MODULES";
+            PortalTitleLabel.Text = "KOSISWA ADMIN COMMAND CENTER";
+            MenuHeaderLabel.Text = "ADMIN FULL CRUD MODULES";
             PlayersBtn.Text = "Players (CRUD)";
             TeamsBtn.Text = "Teams (CRUD)";
             TournamentsBtn.Text = "Tournaments (CRUD)";
             BookingsBtn.Text = "Bookings (CRUD)";
-            GearBtn.Text = "Esports Gear (CRUD)";
+            GearBtn.Text = "Gear (CRUD)";
+            RoomOpsBtn.Text = "Games, Maint & Shifts";
+        }
+        else if (user.Role == UserRole.Worker)
+        {
+            PortalTitleLabel.Text = "KOSISWA WORKER PORTAL";
+            MenuHeaderLabel.Text = "WORKER DUTY & MAINTENANCE";
+            PlayersBtn.Text = "Players Directory";
+            TeamsBtn.Text = "Teams Directory";
+            TournamentsBtn.Text = "Standings";
+            BookingsBtn.Text = "Booking Slots";
+            GearBtn.Text = "Gear Inventory";
+            RoomOpsBtn.Text = "My Shifts & Maint";
         }
         else if (user.Role == UserRole.Captain)
         {
@@ -111,4 +123,6 @@ public partial class MainPage : ContentPage
     private async void GoToTournaments(object? sender, EventArgs e) => await Shell.Current.GoToAsync("//TournamentsPage");
     private async void GoToBookings(object? sender, EventArgs e) => await Shell.Current.GoToAsync("//BookingsPage");
     private async void GoToGear(object? sender, EventArgs e) => await Shell.Current.GoToAsync("//GearPage");
+    private async void GoToRoomOps(object? sender, EventArgs e) => await Shell.Current.GoToAsync("//RoomOpsPage");
+    private async void GoToNotices(object? sender, EventArgs e) => await Shell.Current.GoToAsync("//AnnouncementsPage");
 }

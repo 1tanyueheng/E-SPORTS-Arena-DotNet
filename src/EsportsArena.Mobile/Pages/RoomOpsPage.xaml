@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EsportsArena.Mobile.Pages.RoomOpsPage"
+             BackgroundColor="#0b1020"
+             Title="Games, Maintenance &amp; Shifts">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="14" Spacing="14">
+
+            <!-- SUPPORTED GAMES -->
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="SUPPORTED GAMES (PS4 / PC)" FontSize="14" FontAttributes="Bold" TextColor="#00d4ff" VerticalOptions="Center" />
+                <Button x:Name="AddGameBtn" Grid.Column="1" Text="+ Game" Clicked="OnNewGameClicked" BackgroundColor="#00d4ff" TextColor="#0b1020" FontAttributes="Bold" Padding="12,4" />
+            </Grid>
+
+            <Border x:Name="GameEditor" IsVisible="False" BackgroundColor="#131a2f" Stroke="#00d4ff" StrokeShape="RoundRectangle 12" Padding="12">
+                <VerticalStackLayout Spacing="8">
+                    <Entry x:Name="GameTitleEntry" Placeholder="Game Title (e.g. Tekken 8)" TextColor="White" BackgroundColor="#19223c" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Entry x:Name="GameGenreEntry" Placeholder="Genre" Text="Sports" TextColor="White" BackgroundColor="#19223c" />
+                        <Entry x:Name="GamePlatformEntry" Grid.Column="1" Placeholder="Platform (PS4/PC)" Text="PS4" TextColor="White" BackgroundColor="#19223c" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Text="Save Game" Clicked="OnSaveGameClicked" BackgroundColor="#10b981" TextColor="White" />
+                        <Button Grid.Column="1" Text="Cancel" Clicked="OnCancelGameClicked" BackgroundColor="#334155" TextColor="White" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <CollectionView x:Name="GamesList" SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border BackgroundColor="#131a2f" Stroke="#1e293b" StrokeShape="RoundRectangle 8" Padding="10" Margin="0,0,0,6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <VerticalStackLayout>
+                                    <Label Text="{Binding Title}" FontAttributes="Bold" TextColor="White" />
+                                    <Label FontSize="12" TextColor="#94a3b8">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding Platform}" TextColor="#00d4ff" />
+                                                <Span Text=" • " />
+                                                <Span Text="{Binding Genre}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                </VerticalStackLayout>
+                                <Button Grid.Column="1" Text="Del" Clicked="OnDeleteGameClicked" CommandParameter="{Binding .}" BackgroundColor="#3f1d2b" TextColor="#fb7185" Padding="10,4" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- MAINTENANCE LOGS -->
+            <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                <Label Text="STATION MAINTENANCE LOGS" FontSize="14" FontAttributes="Bold" TextColor="#fbbf24" VerticalOptions="Center" />
+                <Button x:Name="AddMaintBtn" Grid.Column="1" Text="+ Report" Clicked="OnNewMaintClicked" BackgroundColor="#f59e0b" TextColor="#0b1020" FontAttributes="Bold" Padding="12,4" />
+            </Grid>
+
+            <Border x:Name="MaintEditor" IsVisible="False" BackgroundColor="#131a2f" Stroke="#f59e0b" StrokeShape="RoundRectangle 12" Padding="12">
+                <VerticalStackLayout Spacing="8">
+                    <Picker x:Name="MaintStationPicker" Title="Select Station" TextColor="White" BackgroundColor="#19223c" />
+                    <Entry x:Name="MaintIssueEntry" Placeholder="Issue Description" TextColor="White" BackgroundColor="#19223c" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Text="Submit" Clicked="OnSaveMaintClicked" BackgroundColor="#f59e0b" TextColor="#0b1020" FontAttributes="Bold" />
+                        <Button Grid.Column="1" Text="Cancel" Clicked="OnCancelMaintClicked" BackgroundColor="#334155" TextColor="White" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <CollectionView x:Name="MaintList" SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border BackgroundColor="#131a2f" Stroke="#1e293b" StrokeShape="RoundRectangle 8" Padding="10" Margin="0,0,0,6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <VerticalStackLayout>
+                                    <Label FontAttributes="Bold" TextColor="#fbbf24">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding StationCode}" />
+                                                <Span Text=" • " />
+                                                <Span Text="{Binding Status}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                    <Label Text="{Binding IssueDescription}" FontSize="12" TextColor="#cbd5e1" />
+                                </VerticalStackLayout>
+                                <Button Grid.Column="1" Text="Resolve" Clicked="OnResolveMaintClicked" CommandParameter="{Binding .}" BackgroundColor="#064e3b" TextColor="#34d399" Padding="10,4" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- WORKER SHIFTS -->
+            <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                <Label Text="WORKER AVAILABILITY &amp; SHIFTS" FontSize="14" FontAttributes="Bold" TextColor="#34d399" VerticalOptions="Center" />
+                <Button x:Name="AddShiftBtn" Grid.Column="1" Text="+ Submit Shift" Clicked="OnSubmitQuickShiftClicked" BackgroundColor="#10b981" TextColor="White" FontAttributes="Bold" Padding="10,4" />
+            </Grid>
+
+            <CollectionView x:Name="ShiftsList" SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border BackgroundColor="#131a2f" Stroke="#1e293b" StrokeShape="RoundRectangle 8" Padding="10" Margin="0,0,0,6">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                <VerticalStackLayout>
+                                    <Label FontAttributes="Bold" TextColor="White">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding WorkerName}" TextColor="#00d4ff" />
+                                                <Span Text=" • " />
+                                                <Span Text="{Binding ApprovalStatus}" TextColor="#fbbf24" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                    <Label Text="{Binding ShiftDate, StringFormat='{0:dd MMM yyyy}'}" FontSize="12" TextColor="#94a3b8" />
+                                    <Label Text="{Binding Notes}" FontSize="12" TextColor="#cbd5e1" />
+                                </VerticalStackLayout>
+                                <Button Grid.Column="1" Text="Approve" Clicked="OnApproveShiftClicked" CommandParameter="{Binding .}" BackgroundColor="#064e3b" TextColor="#34d399" Padding="10,4" VerticalOptions="Center" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

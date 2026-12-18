@@ -17,6 +17,10 @@ public class AppDbContext : DbContext
     public DbSet<StationBooking> StationBookings => Set<StationBooking>();
     public DbSet<GearItem> GearItems => Set<GearItem>();
     public DbSet<GearLoan> GearLoans => Set<GearLoan>();
+    public DbSet<Game> Games => Set<Game>();
+    public DbSet<MaintenanceLog> MaintenanceLogs => Set<MaintenanceLog>();
+    public DbSet<WorkerShift> WorkerShifts => Set<WorkerShift>();
+    public DbSet<Announcement> Announcements => Set<Announcement>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -87,6 +91,22 @@ public class AppDbContext : DbContext
             entity.HasOne(l => l.Player)
                   .WithMany(p => p.GearLoans)
                   .HasForeignKey(l => l.PlayerId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<MaintenanceLog>(entity =>
+        {
+            entity.HasOne(m => m.GamingStation)
+                  .WithMany(s => s.MaintenanceLogs)
+                  .HasForeignKey(m => m.GamingStationId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<WorkerShift>(entity =>
+        {
+            entity.HasOne(w => w.Worker)
+                  .WithMany(p => p.WorkerShifts)
+                  .HasForeignKey(w => w.WorkerId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
     }

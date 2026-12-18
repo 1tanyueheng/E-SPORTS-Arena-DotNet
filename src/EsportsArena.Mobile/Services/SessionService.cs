@@ -9,6 +9,7 @@ public class SessionService
     public bool IsLoggedIn => CurrentUser != null;
     public bool IsOrganizer => CurrentUser?.Role == UserRole.Organizer;
     public bool IsCaptain => CurrentUser?.Role == UserRole.Captain;
+    public bool IsWorker => CurrentUser?.Role == UserRole.Worker;
     public bool IsPlayer => CurrentUser?.Role == UserRole.Player;
 
     public string RoleLabel => CurrentUser == null

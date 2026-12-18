@@ -6,18 +6,42 @@
 
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
     <div>
-        <h1 class="h3 fw-bold mb-1">E-S.P.O.R.T.S Arena Command Center</h1>
-        <p class="text-secondary mb-0">Unified management for Campus Esports Players, Teams, Tournaments, Scrim Stations &amp; Gear.</p>
+        <h1 class="h3 fw-bold mb-1">KOSISWA E-Sport Room &amp; Arena Command Center</h1>
+        <p class="text-secondary mb-0">Unified management for PS4/PC Bookings, Games, Maintenance, Workers, Announcements, Teams &amp; Tournaments.</p>
     </div>
     <div class="d-flex gap-2">
         <a asp-controller="Bookings" asp-action="Create" class="btn btn-info text-dark fw-semibold">
             <i class="bi bi-calendar-plus me-1"></i>Book Station
         </a>
-        <a asp-controller="Matches" asp-action="Create" class="btn btn-outline-light">
-            <i class="bi bi-plus-circle me-1"></i>Schedule Match
+        <a asp-controller="Announcements" asp-action="Create" class="btn btn-outline-warning">
+            <i class="bi bi-megaphone me-1"></i>Post Notice
+        </a>
+        <a asp-controller="Workers" asp-action="Index" class="btn btn-outline-light">
+            <i class="bi bi-person-workspace me-1"></i>Pending Shifts (@Model.PendingShifts)
         </a>
     </div>
 </div>
+
+@if (Model.Announcements.Any())
+{
+    <div class="arena-card p-3 mb-4 border-info-subtle">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="badge text-bg-info text-dark fw-bold"><i class="bi bi-megaphone-fill me-1"></i>KOSISWA ANNOUNCEMENTS</span>
+            <a asp-controller="Announcements" asp-action="Index" class="small text-info text-decoration-none">Manage Notices &rarr;</a>
+        </div>
+        <div class="row g-2">
+            @foreach (var a in Model.Announcements.Take(2))
+            {
+                <div class="col-md-6">
+                    <div class="p-2 border border-secondary-subtle rounded-3 small">
+                        <strong class="text-info">@a.Title</strong>
+                        <div class="text-secondary">@a.Message</div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
 
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-4 col-xl-2">

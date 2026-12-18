@@ -1,0 +1,134 @@
+@using EsportsArena.Web.Services
+@model IEnumerable<WorkerShift>
+@{
+    ViewData["Title"] = "Workers & Availability";
+    var workers = ViewBag.Workers as List<Player> ?? new List<Player>();
+    var confirmed = ViewBag.ConfirmedBookings as List<StationBooking> ?? new List<StationBooking>();
+    var isOrganizer = User.IsOrganizer();
+    var isWorker = User.IsWorker();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-0">KOSISWA Workers, Availability &amp; Confirmed Slots</h1>
+        <small class="text-secondary">Manage worker roster, submit duty availability, approve schedules, and track confirmed room sessions.</small>
+    </div>
+    <div class="d-flex gap-2">
+        @if (isOrganizer || isWorker)
+        {
+            <a asp-action="SubmitAvailability" class="btn btn-info text-dark fw-semibold">+ Submit Availability</a>
+        }
+        @if (isOrganizer)
+        {
+            <a asp-controller="Players" asp-action="Create" class="btn btn-outline-light">+ Add Worker Account</a>
+        }
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="arena-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-person-workspace text-info me-2"></i>KOSISWA Room Workers (@workers.Count)</h2>
+            <div class="table-responsive">
+                <table class="table table-arena table-hover mb-0">
+                    <thead><tr><th>IGN / Staff ID</th><th>Full Name</th><th>Duty</th><th>Status</th></tr></thead>
+                    <tbody>
+                        @foreach (var w in workers)
+                        {
+                            <tr>
+                                <td class="fw-bold text-info">@w.InGameName</td>
+                                <td>@w.FullName</td>
+                                <td class="small">@w.InGameRole</td>
+                                <td><span class="badge @(w.IsActive ? "text-bg-success" : "text-bg-danger")">@(w.IsActive ? "Active" : "Inactive")</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="arena-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-calendar-check text-success me-2"></i>Worker Availability &amp; Admin Schedule Approval</h2>
+            <div class="table-responsive">
+                <table class="table table-arena table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Worker</th>
+                            <th>Date &amp; Time</th>
+                            <th>Notes</th>
+                            <th>Status</th>
+                            @if (isOrganizer || isWorker)
+                            {
+                                <th class="text-end">Actions</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold text-info">@s.Worker?.InGameName</td>
+                                <td class="small">@s.ShiftDate.ToString("dd MMM yyyy")<br />@s.StartTime.ToString(@"hh\:mm") - @s.EndTime.ToString(@"hh\:mm")</td>
+                                <td class="small">@s.Notes</td>
+                                <td>
+                                    <span class="badge @(s.ApprovalStatus == ShiftApprovalStatus.Approved ? "text-bg-success" : s.ApprovalStatus == ShiftApprovalStatus.Rejected ? "text-bg-danger" : "text-bg-warning")">
+                                        @s.ApprovalStatus
+                                    </span>
+                                </td>
+                                @if (isOrganizer || isWorker)
+                                {
+                                    <td class="text-end text-nowrap">
+                                        @if (isOrganizer && s.ApprovalStatus == ShiftApprovalStatus.Pending)
+                                        {
+                                            <form asp-action="UpdateApproval" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@s.Id" />
+                                                <input type="hidden" name="status" value="@ShiftApprovalStatus.Approved" />
+                                                <button type="submit" class="btn btn-sm btn-outline-success">Approve</button>
+                                            </form>
+                                            <form asp-action="UpdateApproval" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@s.Id" />
+                                                <input type="hidden" name="status" value="@ShiftApprovalStatus.Rejected" />
+                                                <button type="submit" class="btn btn-sm btn-outline-warning">Reject</button>
+                                            </form>
+                                        }
+                                        <form asp-action="DeleteShift" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@s.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                        </form>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="arena-card p-4">
+    <h2 class="h5 fw-bold mb-3"><i class="bi bi-clock-history text-warning me-2"></i>Confirmed Booking Slots Requiring Coverage</h2>
+    <div class="table-responsive">
+        <table class="table table-arena table-hover mb-0">
+            <thead><tr><th>Pass</th><th>Station</th><th>Player</th><th>Purpose</th><th>Time Slot</th><th>Status</th></tr></thead>
+            <tbody>
+                @foreach (var b in confirmed)
+                {
+                    <tr>
+                        <td class="fw-bold text-info">@b.BookingCode</td>
+                        <td>@b.GamingStation?.StationCode (@b.GamingStation?.Zone)</td>
+                        <td>@b.Player?.InGameName</td>
+                        <td>@b.Purpose</td>
+                        <td class="small">@b.StartTime.ToString("dd MMM HH:mm") - @b.EndTime.ToString("HH:mm")</td>
+                        <td><span class="badge @(b.Status == BookingStatus.CheckedIn ? "text-bg-success" : "text-bg-info")">@b.Status</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

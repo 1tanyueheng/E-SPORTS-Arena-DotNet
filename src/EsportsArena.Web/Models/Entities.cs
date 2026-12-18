@@ -45,6 +45,7 @@ public class Player
 
     public ICollection<StationBooking> Bookings { get; set; } = new List<StationBooking>();
     public ICollection<GearLoan> GearLoans { get; set; } = new List<GearLoan>();
+    public ICollection<WorkerShift> WorkerShifts { get; set; } = new List<WorkerShift>();
 }
 
 public class Team
@@ -174,6 +175,7 @@ public class GamingStation
     public StationStatus Status { get; set; } = StationStatus.Available;
 
     public ICollection<StationBooking> Bookings { get; set; } = new List<StationBooking>();
+    public ICollection<MaintenanceLog> MaintenanceLogs { get; set; } = new List<MaintenanceLog>();
 }
 
 public class StationBooking
@@ -257,4 +259,98 @@ public class GearLoan
     public DateTime? ReturnedAt { get; set; }
 
     public LoanStatus Status { get; set; } = LoanStatus.Active;
+}
+
+public class Game
+{
+    public int Id { get; set; }
+
+    [Required, StringLength(100)]
+    [Display(Name = "Game Title")]
+    public string Title { get; set; } = string.Empty;
+
+    [Required, StringLength(50)]
+    public string Genre { get; set; } = "Sports";
+
+    [Required, StringLength(30)]
+    public string Platform { get; set; } = "PS4";
+
+    [Range(1, 32)]
+    [Display(Name = "Max Players / Station")]
+    public int MaxPlayersPerStation { get; set; } = 2;
+
+    [Display(Name = "Available")]
+    public bool IsAvailable { get; set; } = true;
+}
+
+public class MaintenanceLog
+{
+    public int Id { get; set; }
+
+    [Display(Name = "Station")]
+    public int GamingStationId { get; set; }
+    public GamingStation? GamingStation { get; set; }
+
+    [Required, StringLength(200)]
+    [Display(Name = "Issue Description")]
+    public string IssueDescription { get; set; } = string.Empty;
+
+    [Display(Name = "Reported At")]
+    public DateTime ReportedAt { get; set; } = DateTime.Now;
+
+    [Display(Name = "Resolved At")]
+    public DateTime? ResolvedAt { get; set; }
+
+    public MaintenanceStatus Status { get; set; } = MaintenanceStatus.Open;
+}
+
+public class WorkerShift
+{
+    public int Id { get; set; }
+
+    [Display(Name = "Worker")]
+    public int WorkerId { get; set; }
+    public Player? Worker { get; set; }
+
+    [DataType(DataType.Date)]
+    [Display(Name = "Shift Date")]
+    public DateTime ShiftDate { get; set; } = DateTime.Today.AddDays(1);
+
+    [DataType(DataType.Time)]
+    [Display(Name = "Start Time")]
+    public TimeSpan StartTime { get; set; } = new(20, 0, 0);
+
+    [DataType(DataType.Time)]
+    [Display(Name = "End Time")]
+    public TimeSpan EndTime { get; set; } = new(23, 45, 0);
+
+    [StringLength(150)]
+    public string Notes { get; set; } = "KOSISWA E-Sport Room Duty";
+
+    [Display(Name = "Approval Status")]
+    public ShiftApprovalStatus ApprovalStatus { get; set; } = ShiftApprovalStatus.Pending;
+}
+
+public class Announcement
+{
+    public int Id { get; set; }
+
+    [Required, StringLength(120)]
+    public string Title { get; set; } = string.Empty;
+
+    [Required, StringLength(600)]
+    public string Message { get; set; } = string.Empty;
+
+    [StringLength(40)]
+    public string Category { get; set; } = "Event";
+
+    [Display(Name = "Posted At")]
+    public DateTime PostedAt { get; set; } = DateTime.Now;
+
+    [StringLength(80)]
+    [Display(Name = "Posted By")]
+    public string PostedBy { get; set; } = "KOSISWA Admin";
+
+    [Display(Name = "Pinned")]
+    public bool IsPinned { get; set; } = true;
 }

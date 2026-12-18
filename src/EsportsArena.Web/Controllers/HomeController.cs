@@ -24,31 +24,45 @@ public class HomeController : Controller
     [Authorize]
     public async Task<IActionResult> Index()
     {
+        var summary = await _arena.GetDashboardSummaryAsync();
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        int.TryParse(userIdStr, out var playerId);
+
         if (User.IsInRole(nameof(UserRole.Organizer)))
         {
-            return View(await _arena.GetDashboardSummaryAsync());
+            return View(summary);
         }
 
-        int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var playerId);
-        var portal = _db.Players
-            .Where(p => p.Id == playerId)
+        var player = await _db.Players
             .AsSplitQuery()
-            .Include(p => p.Bookings).ThenInclude(b => b.GamingStation);
+            .Include(p => p.Team).ThenInclude(t => t!.Players)
+            .Include(p => p.Bookings).ThenInclude(b => b.GamingStation)
+            .Include(p => p.GearLoans).ThenInclude(l => l.GearItem)
+            .FirstOrDefaultAsync(p => p.Id == playerId);
+
+        ViewBag.Summary = summary;
+
+        if (User.IsInRole(nameof(UserRole.Worker)))
+        {
+            ViewBag.MyShifts = await _db.WorkerShifts
+                .Where(w => w.WorkerId == playerId)
+                .OrderByDescending(w => w.ShiftDate)
+                .ToListAsync();
+            ViewBag.ConfirmedBookings = await _db.StationBookings
+                .Include(b => b.GamingStation)
+                .Include(b => b.Player)
+                .Where(b => b.Status == BookingStatus.Confirmed || b.Status == BookingStatus.CheckedIn)
+                .OrderBy(b => b.StartTime)
+                .Take(8)
+                .ToListAsync();
+            return View("WorkerPortal", player);
+        }
 
         if (User.IsInRole(nameof(UserRole.Captain)))
         {
-            var captain = await portal.AsNoTrackingWithIdentityResolution()
-                .Include(p => p.Team).ThenInclude(t => t!.Players)
-                .FirstOrDefaultAsync();
-            ViewBag.TopStandings = await _arena.GetTopStandingsAsync();
-            return View("CaptainPortal", captain);
+            return View("CaptainPortal", player);
         }
 
-        var player = await portal.AsNoTracking()
-            .Include(p => p.Team)
-            .Include(p => p.GearLoans).ThenInclude(l => l.GearItem)
-            .FirstOrDefaultAsync();
-        ViewBag.RecentMatches = await _arena.GetRecentMatchesAsync();
         return View("PlayerPortal", player);
     }
 

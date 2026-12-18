@@ -200,10 +200,80 @@ public class DashboardSummaryDto
     public int AvailableStations { get; set; }
     public int ActiveBookings { get; set; }
     public int ActiveGearLoans { get; set; }
+    public int TotalGames { get; set; }
+    public int PendingShifts { get; set; }
     public List<MatchDto> RecentMatches { get; set; } = new();
     public List<StandingRowDto> TopStandings { get; set; } = new();
+    public List<AnnouncementDto> Announcements { get; set; } = new();
     public Dictionary<string, int> PlayersByGame { get; set; } = new();
     public Dictionary<string, int> BookingsByStatus { get; set; } = new();
+}
+
+public class GameDto
+{
+    public int Id { get; set; }
+
+    [Required, StringLength(100)]
+    public string Title { get; set; } = string.Empty;
+
+    [Required, StringLength(50)]
+    public string Genre { get; set; } = "Sports";
+
+    [Required, StringLength(30)]
+    public string Platform { get; set; } = "PS4";
+
+    [Range(1, 32)]
+    public int MaxPlayersPerStation { get; set; } = 2;
+
+    public bool IsAvailable { get; set; } = true;
+}
+
+public class MaintenanceLogDto
+{
+    public int Id { get; set; }
+    public int GamingStationId { get; set; }
+    public string? StationCode { get; set; }
+
+    [Required, StringLength(200)]
+    public string IssueDescription { get; set; } = string.Empty;
+
+    public DateTime ReportedAt { get; set; } = DateTime.Now;
+    public DateTime? ResolvedAt { get; set; }
+    public MaintenanceStatus Status { get; set; } = MaintenanceStatus.Open;
+}
+
+public class WorkerShiftDto
+{
+    public int Id { get; set; }
+    public int WorkerId { get; set; }
+    public string? WorkerName { get; set; }
+
+    public DateTime ShiftDate { get; set; } = DateTime.Today.AddDays(1);
+    public TimeSpan StartTime { get; set; } = new(20, 0, 0);
+    public TimeSpan EndTime { get; set; } = new(23, 45, 0);
+
+    [StringLength(150)]
+    public string Notes { get; set; } = "KOSISWA E-Sport Room Duty";
+
+    public ShiftApprovalStatus ApprovalStatus { get; set; } = ShiftApprovalStatus.Pending;
+}
+
+public class AnnouncementDto
+{
+    public int Id { get; set; }
+
+    [Required, StringLength(120)]
+    public string Title { get; set; } = string.Empty;
+
+    [Required, StringLength(600)]
+    public string Message { get; set; } = string.Empty;
+
+    [StringLength(40)]
+    public string Category { get; set; } = "Event";
+
+    public DateTime PostedAt { get; set; } = DateTime.Now;
+    public string PostedBy { get; set; } = "KOSISWA Admin";
+    public bool IsPinned { get; set; } = true;
 }
 
 public class LoginRequestDto

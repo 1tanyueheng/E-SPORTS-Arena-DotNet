@@ -1,7 +1,8 @@
 @model Player?
 @{
     ViewData["Title"] = "Player Portal";
-    var recentMatches = (List<MatchDto>)ViewBag.RecentMatches;
+    var summary = ViewBag.Summary as DashboardSummaryDto ?? new DashboardSummaryDto();
+    var recentMatches = summary.RecentMatches;
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
@@ -21,6 +22,20 @@
         <a asp-controller="Bookings" asp-action="Create" class="btn btn-info text-dark fw-semibold"><i class="bi bi-pc-display me-1"></i>Book PC / Console</a>
     </div>
 </div>
+
+@if (summary.Announcements.Any())
+{
+    <div class="arena-card p-3 mb-4 border-info-subtle">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="badge text-bg-info text-dark fw-bold"><i class="bi bi-megaphone-fill me-1"></i>KOSISWA NOTICE BOARD</span>
+            <a asp-controller="Announcements" asp-action="Index" class="small text-info text-decoration-none">View All &rarr;</a>
+        </div>
+        @foreach (var a in summary.Announcements.Take(2))
+        {
+            <div class="small mb-1"><strong class="text-info">@a.Title:</strong> <span class="text-secondary">@a.Message</span></div>
+        }
+    </div>
+}
 
 <div class="row g-4">
     <div class="col-lg-6">

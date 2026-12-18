@@ -1,0 +1,46 @@
+@using EsportsArena.Web.Services
+@model IEnumerable<Announcement>
+@{
+    ViewData["Title"] = "KOSISWA Announcements";
+    var isOrganizer = User.IsOrganizer();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-0">KOSISWA E-Sport Room Announcements</h1>
+        <small class="text-secondary">Official notices for Esports Open Day, tournaments, and station maintenance updates.</small>
+    </div>
+    @if (isOrganizer)
+    {
+        <a asp-action="Create" class="btn btn-info text-dark fw-semibold">+ Post Announcement</a>
+    }
+</div>
+
+<div class="row g-3">
+    @foreach (var a in Model)
+    {
+        <div class="col-12">
+            <div class="arena-card p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        @if (a.IsPinned)
+                        {
+                            <span class="badge text-bg-warning">Pinned</span>
+                        }
+                        <span class="badge text-bg-info text-dark">@a.Category</span>
+                        <h2 class="h5 fw-bold mb-0">@a.Title</h2>
+                    </div>
+                    <small class="text-secondary">@a.PostedAt.ToString("dd MMM yyyy, HH:mm") &bull; @a.PostedBy</small>
+                </div>
+                <p class="mb-3">@a.Message</p>
+                @if (isOrganizer)
+                {
+                    <div class="d-flex gap-2">
+                        <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-info">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@a.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
