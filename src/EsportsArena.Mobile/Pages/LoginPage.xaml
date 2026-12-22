@@ -17,13 +17,6 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Border BackgroundColor="#131a2f" Stroke="#334155" StrokeShape="RoundRectangle 12" Padding="12">
-                <VerticalStackLayout Spacing="6">
-                    <Label Text="Web API URL (use http://localhost:50210 for IIS Express)" FontSize="11" TextColor="#94a3b8" />
-                    <Entry x:Name="ApiUrlEntry" Text="http://localhost:5021" TextColor="White" BackgroundColor="#19223c" />
-                </VerticalStackLayout>
-            </Border>
-
             <Border BackgroundColor="#131a2f" Stroke="#1e293b" StrokeShape="RoundRectangle 14" Padding="16">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="SIGN IN WITH EMAIL OR IGN" FontSize="12" FontAttributes="Bold" TextColor="#cbd5e1" />

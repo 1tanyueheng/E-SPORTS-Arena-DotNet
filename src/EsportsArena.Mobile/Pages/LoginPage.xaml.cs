@@ -13,7 +13,6 @@ public partial class LoginPage : ContentPage
         InitializeComponent();
         _api = api;
         _session = session;
-        ApiUrlEntry.Text = _api.BaseUrl;
     }
 
     private async void OnLoginClicked(object? sender, EventArgs e)
@@ -36,10 +35,6 @@ public partial class LoginPage : ContentPage
     private async Task PerformLoginAsync(string identifier, string password)
     {
         ErrorLabel.IsVisible = false;
-        if (!string.IsNullOrWhiteSpace(ApiUrlEntry.Text))
-        {
-            _api.BaseUrl = ApiUrlEntry.Text;
-        }
 
         if (string.IsNullOrWhiteSpace(identifier) || string.IsNullOrWhiteSpace(password))
         {

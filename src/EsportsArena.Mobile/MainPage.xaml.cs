@@ -13,7 +13,6 @@ public partial class MainPage : ContentPage
         InitializeComponent();
         _api = api;
         _session = session;
-        ApiUrlEntry.Text = _api.BaseUrl;
     }
 
     protected override async void OnAppearing()
@@ -25,7 +24,6 @@ public partial class MainPage : ContentPage
             return;
         }
 
-        ApiUrlEntry.Text = _api.BaseUrl;
         ApplyRoleView();
         await LoadSummaryAsync();
     }
@@ -66,6 +64,7 @@ public partial class MainPage : ContentPage
             TournamentsBtn.Text = "Standings & Brackets";
             BookingsBtn.Text = "Scrim Bookings (CRUD)";
             GearBtn.Text = "Gear Catalog";
+            RoomOpsBtn.Text = "Supported Games";
         }
         else
         {
@@ -76,16 +75,8 @@ public partial class MainPage : ContentPage
             TournamentsBtn.Text = "Standings & Matches";
             BookingsBtn.Text = "My Bookings & Pass (CRUD)";
             GearBtn.Text = "Gear Catalog";
+            RoomOpsBtn.Text = "Supported Games";
         }
-    }
-
-    private async void OnSyncClicked(object? sender, EventArgs e)
-    {
-        if (!string.IsNullOrWhiteSpace(ApiUrlEntry.Text))
-        {
-            _api.BaseUrl = ApiUrlEntry.Text;
-        }
-        await LoadSummaryAsync();
     }
 
     private async void OnLogoutClicked(object? sender, EventArgs e)

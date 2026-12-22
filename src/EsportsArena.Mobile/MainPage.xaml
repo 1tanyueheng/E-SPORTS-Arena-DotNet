@@ -19,16 +19,6 @@
                 </Grid>
             </Border>
 
-            <Border BackgroundColor="#131a2f" Stroke="#334155" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="12">
-                <VerticalStackLayout Spacing="8">
-                    <Label Text="Backend API Server URL (Web App)" FontSize="12" TextColor="#cbd5e1" />
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <Entry x:Name="ApiUrlEntry" Text="http://localhost:5021" TextColor="White" BackgroundColor="#19223c" />
-                        <Button Grid.Column="1" Text="Sync" Clicked="OnSyncClicked" BackgroundColor="#00d4ff" TextColor="#0b1020" FontAttributes="Bold" />
-                    </Grid>
-                </VerticalStackLayout>
-            </Border>
-
             <Label Text="LIVE ARENA METRICS" FontSize="13" FontAttributes="Bold" TextColor="#94a3b8" />
 
             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="10">

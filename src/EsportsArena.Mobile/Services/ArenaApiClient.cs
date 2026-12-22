@@ -12,8 +12,8 @@ public class ArenaApiClient
     {
         _http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
         _baseUrl = DeviceInfo.Platform == DevicePlatform.Android
-            ? "http://10.0.2.2:5021"
-            : "http://localhost:5021";
+            ? "http://10.0.2.2:50210"
+            : "http://localhost:50210";
     }
 
     public string BaseUrl
