@@ -19,9 +19,11 @@ public partial class RoomOpsPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        var isStaff = _session.IsOrganizer || _session.IsWorker;
         AddGameBtn.IsVisible = _session.IsOrganizer;
-        AddMaintBtn.IsVisible = _session.IsOrganizer || _session.IsWorker;
-        AddShiftBtn.IsVisible = _session.IsOrganizer || _session.IsWorker;
+        AddMaintBtn.IsVisible = isStaff;
+        AddShiftBtn.IsVisible = isStaff;
+        WorkerShiftsSection.IsVisible = isStaff;
         await LoadAsync();
     }
 
@@ -31,7 +33,14 @@ public partial class RoomOpsPage : ContentPage
         {
             GamesList.ItemsSource = await _api.GetGamesAsync();
             MaintList.ItemsSource = await _api.GetMaintenanceAsync();
-            ShiftsList.ItemsSource = await _api.GetShiftsAsync();
+            if (_session.IsOrganizer || _session.IsWorker)
+            {
+                ShiftsList.ItemsSource = await _api.GetShiftsAsync();
+            }
+            else
+            {
+                ShiftsList.ItemsSource = null;
+            }
             _stations = await _api.GetStationsAsync();
             MaintStationPicker.ItemsSource = _stations.Select(s => s.StationCode).ToList();
             if (_stations.Count > 0) MaintStationPicker.SelectedIndex = 0;

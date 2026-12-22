@@ -44,12 +44,18 @@
                                     <li><a class="dropdown-item" asp-controller="Bookings" asp-action="Index">Station Bookings &amp; QR Pass</a></li>
                                     <li><a class="dropdown-item" asp-controller="Stations" asp-action="Index">PS4 / Gaming Stations</a></li>
                                     <li><a class="dropdown-item" asp-controller="Games" asp-action="Index">Supported Games</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Maintenance" asp-action="Index">Maintenance Logs</a></li>
+                                    @if (isOrganizer || isWorker)
+                                    {
+                                        <li><a class="dropdown-item" asp-controller="Maintenance" asp-action="Index">Maintenance Logs</a></li>
+                                    }
                                 </ul>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Workers" asp-action="Index"><i class="bi bi-person-workspace me-1"></i>Workers &amp; Shifts</a>
-                            </li>
+                            @if (isOrganizer || isWorker)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Workers" asp-action="Index"><i class="bi bi-person-workspace me-1"></i>Workers &amp; Shifts</a>
+                                </li>
+                            }
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
                                     <i class="bi bi-people-fill me-1"></i>Players &amp; Notices

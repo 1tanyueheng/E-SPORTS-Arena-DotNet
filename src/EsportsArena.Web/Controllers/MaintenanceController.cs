@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EsportsArena.Web.Controllers;
 
-[Authorize]
+[Authorize(Roles = "Organizer,Worker")]
 public class MaintenanceController : Controller
 {
     private readonly AppDbContext _db;

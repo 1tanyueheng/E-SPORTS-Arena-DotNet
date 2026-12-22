@@ -93,36 +93,38 @@
                 </CollectionView.ItemTemplate>
             </CollectionView>
 
-            <!-- WORKER SHIFTS -->
-            <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
-                <Label Text="WORKER AVAILABILITY &amp; SHIFTS" FontSize="14" FontAttributes="Bold" TextColor="#34d399" VerticalOptions="Center" />
-                <Button x:Name="AddShiftBtn" Grid.Column="1" Text="+ Submit Shift" Clicked="OnSubmitQuickShiftClicked" BackgroundColor="#10b981" TextColor="White" FontAttributes="Bold" Padding="10,4" />
-            </Grid>
+            <!-- WORKER SHIFTS (Organizer & Worker only) -->
+            <VerticalStackLayout x:Name="WorkerShiftsSection" IsVisible="False" Spacing="10">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                    <Label Text="WORKER AVAILABILITY &amp; SHIFTS" FontSize="14" FontAttributes="Bold" TextColor="#34d399" VerticalOptions="Center" />
+                    <Button x:Name="AddShiftBtn" Grid.Column="1" Text="+ Submit Shift" Clicked="OnSubmitQuickShiftClicked" BackgroundColor="#10b981" TextColor="White" FontAttributes="Bold" Padding="10,4" />
+                </Grid>
 
-            <CollectionView x:Name="ShiftsList" SelectionMode="None">
-                <CollectionView.ItemTemplate>
-                    <DataTemplate>
-                        <Border BackgroundColor="#131a2f" Stroke="#1e293b" StrokeShape="RoundRectangle 8" Padding="10" Margin="0,0,0,6">
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                                <VerticalStackLayout>
-                                    <Label FontAttributes="Bold" TextColor="White">
-                                        <Label.FormattedText>
-                                            <FormattedString>
-                                                <Span Text="{Binding WorkerName}" TextColor="#00d4ff" />
-                                                <Span Text=" • " />
-                                                <Span Text="{Binding ApprovalStatus}" TextColor="#fbbf24" />
-                                            </FormattedString>
-                                        </Label.FormattedText>
-                                    </Label>
-                                    <Label Text="{Binding ShiftDate, StringFormat='{0:dd MMM yyyy}'}" FontSize="12" TextColor="#94a3b8" />
-                                    <Label Text="{Binding Notes}" FontSize="12" TextColor="#cbd5e1" />
-                                </VerticalStackLayout>
-                                <Button Grid.Column="1" Text="Approve" Clicked="OnApproveShiftClicked" CommandParameter="{Binding .}" BackgroundColor="#064e3b" TextColor="#34d399" Padding="10,4" VerticalOptions="Center" />
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
+                <CollectionView x:Name="ShiftsList" SelectionMode="None">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border BackgroundColor="#131a2f" Stroke="#1e293b" StrokeShape="RoundRectangle 8" Padding="10" Margin="0,0,0,6">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                    <VerticalStackLayout>
+                                        <Label FontAttributes="Bold" TextColor="White">
+                                            <Label.FormattedText>
+                                                <FormattedString>
+                                                    <Span Text="{Binding WorkerName}" TextColor="#00d4ff" />
+                                                    <Span Text=" • " />
+                                                    <Span Text="{Binding ApprovalStatus}" TextColor="#fbbf24" />
+                                                </FormattedString>
+                                            </Label.FormattedText>
+                                        </Label>
+                                        <Label Text="{Binding ShiftDate, StringFormat='{0:dd MMM yyyy}'}" FontSize="12" TextColor="#94a3b8" />
+                                        <Label Text="{Binding Notes}" FontSize="12" TextColor="#cbd5e1" />
+                                    </VerticalStackLayout>
+                                    <Button Grid.Column="1" Text="Approve" Clicked="OnApproveShiftClicked" CommandParameter="{Binding .}" BackgroundColor="#064e3b" TextColor="#34d399" Padding="10,4" VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
 
         </VerticalStackLayout>
     </ScrollView>
